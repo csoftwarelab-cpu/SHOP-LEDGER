@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>INAM MOBILE STUDIO — Shop Ledger</title>
+  <meta name="description" content="INAM MOBILE STUDIO ka mukammal hisab kitab: Mobile Sale, Software, Repairing, Udhar, Kharcha, Larko ka Hisab aur iCloud ID record. Owner: INAM ASHRAF.">
+  <meta name="theme-color" content="#0b1236">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="INAM Ledger">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Branded wallpaper -->
+  <div class="wallpaper" aria-hidden="true"></div>
+  <div class="wallpaper-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#dashboard" aria-label="INAM MOBILE STUDIO">
+        <img src="assets/logo.svg" alt="INAM MOBILE STUDIO logo" class="brand-logo" width="52" height="52">
+        <span class="brand-text">
+          <span class="brand-name">INAM MOBILE STUDIO</span>
+          <span class="brand-sub">Owner: <strong id="brandOwner">INAM ASHRAF</strong> <span class="dot">•</span> <span class="shop-ledger">Shop Ledger</span></span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" id="installBtn" class="btn btn-ghost btn-sm" data-action="install" hidden>
+          <span class="btn-ico" data-icon="download"></span> Install App
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" data-action="quick-add">
+          <span class="btn-ico" data-icon="plus"></span> Naya Hisab
+        </button>
+      </div>
+    </header>
+
+    <nav id="tabs" class="tabs" aria-label="Main navigation"></nav>
+
+    <main id="main" class="main" tabindex="-1">
+      <noscript>
+        <div class="empty-card">Is app ko chalane ke liye JavaScript on karein.</div>
+      </noscript>
+    </main>
+
+    <footer class="footer">
+      <span>© <span id="year"></span> <strong id="footShop">INAM MOBILE STUDIO</strong> — Owner: <strong id="footOwner">INAM ASHRAF</strong></span>
+      <span class="footer-note">Data aap ke browser me mehfooz save hota hai</span>
+    </footer>
+  </div>
+
+  <!-- Modal + toast roots -->
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Print area (hidden on screen, visible on paper) -->
+  <div id="printArea" class="print-area" aria-hidden="true"></div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

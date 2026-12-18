@@ -1,0 +1,25 @@
+{
+  "name": "INAM MOBILE STUDIO — Shop Ledger",
+  "short_name": "INAM Ledger",
+  "description": "INAM MOBILE STUDIO ka mukammal hisab kitab: Mobile Sale, Software, Repairing, Udhar, Kharcha aur Larko ka Hisab. Owner: INAM ASHRAF.",
+  "id": "./index.html",
+  "start_url": "./index.html#dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050816",
+  "theme_color": "#0b1236",
+  "lang": "ur-PK",
+  "dir": "ltr",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Naya Bill (Mobile Sale)", "short_name": "Naya Bill", "url": "./index.html#sale", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Udhar / Baqaya", "short_name": "Udhar", "url": "./index.html#udhar", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Repairing", "short_name": "Repair", "url": "./index.html#repair", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
