@@ -1,5 +1,5 @@
 /* INAM MOBILE STUDIO — Service Worker (offline support) */
-const CACHE = 'ims-ledger-v14';
+const CACHE = 'ims-ledger-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -37,10 +37,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // App pages: network first, fall back to cached index.html (works offline)
+  // App pages: network first (always fresh), fall back to cached index.html (works offline)
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
   // App code (JS / CSS): network first taake naye updates foran milein; offline par cache se chale
   if (/\.(?:js|css)$/i.test(url.pathname)) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
