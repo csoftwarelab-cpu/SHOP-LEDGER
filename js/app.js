@@ -1,6 +1,5 @@
 /* ============================================================
-   INAM MOBILE STUDIO — Shop Ledger
-   Owner: INAM ASHRAF
+   inammobilestudio.pk
    Pure browser app: data is saved in localStorage.
    ============================================================ */
 (function () {
@@ -225,7 +224,7 @@
     return {
       version: 1,
       settings: {
-        shopName: 'INAM MOBILE STUDIO', ownerName: 'INAM ASHRAF', phone: '', address: '',
+        shopName: 'inammobilestudio.pk', ownerName: 'INAM ASHRAF', phone: '', address: '',
         waReminder: WA_DEFAULTS.waReminder, waPaid: WA_DEFAULTS.waPaid, waKeeper: WA_DEFAULTS.waKeeper, waAutoPaid: true
       },
       counters: { sale: 1000, software: 1000, repair: 1000, booking: 1000 },
@@ -238,7 +237,9 @@
     if (!p || typeof p !== 'object') return base;
     var out = base;
     if (p.settings && typeof p.settings === 'object') {
-      out.settings.shopName = String(p.settings.shopName || base.settings.shopName);
+      var sn = String(p.settings.shopName || base.settings.shopName).trim();
+      if (!sn || /^(inam\s*mobile\s*studio|shop\s*ledger|inammobilestudio\.pk)$/i.test(sn)) sn = 'inammobilestudio.pk';
+      out.settings.shopName = sn;
       out.settings.ownerName = String(p.settings.ownerName || base.settings.ownerName);
       out.settings.phone = String(p.settings.phone || '');
       out.settings.address = String(p.settings.address || '');
@@ -466,7 +467,7 @@
     if (/does not exist|schema cache|relation/.test(m)) return 'Database setup adhoora hai — Supabase SQL Editor me supabase/schema.sql ka naya version chalayein.';
     if (/row-level security|permission denied|42501/.test(m + ' ' + code)) return 'Database permission ka masla — Supabase SQL Editor me supabase/schema.sql dobara chalayein.';
     if (/email logins are disabled/.test(m)) return 'Email login Supabase me band hai — Authentication → Sign In / Providers me Email on karein.';
-    if (/signups not allowed|signup is disabled/.test(m + ' ' + code)) return 'Naye account abhi band hain — owner (INAM ASHRAF) se apna account banwayein.';
+    if (/signups not allowed|signup is disabled/.test(m + ' ' + code)) return 'Naye account abhi band hain - owner se apna account banwayein.';
     var text = raw && typeof raw === 'string' ? raw : (err && err.message ? err.message : 'Koshish nakaam rahi');
     return 'Masla: ' + text;
   }
@@ -648,9 +649,9 @@
   function authShellHtml(inner) {
     return '<div class="auth-card card">' +
       '<div class="auth-brand"><img src="assets/logo.svg" alt="" class="auth-logo" width="54" height="54">' +
-      '<div class="auth-brand-text"><div class="auth-shop">INAM MOBILE STUDIO</div><div class="auth-tag">Shop Ledger · Online</div></div></div>' +
+      '<div class="auth-brand-text"><div class="auth-shop">inammobilestudio.pk</div></div></div>' +
       inner + '</div>' +
-      '<div class="auth-foot">' + icon('shield') + ' Aap ka hisab cloud par mehfooz · Owner: INAM ASHRAF</div>';
+      '<div class="auth-foot">' + icon('shield') + ' Aap ka hisab cloud par mehfooz · inammobilestudio.pk</div>';
   }
   function authMsgHtml() {
     return '<div class="auth-msg" data-auth-msg role="alert" hidden></div>';
@@ -675,11 +676,11 @@
           '<button type="button" class="auth-link" data-action="auth-view" data-view="forgot">Password bhool gaye?</button>' +
           '<button type="button" class="auth-link" data-action="auth-view" data-view="signup">Naya account? Request bhejein →</button>' +
         '</div>' +
-        '<div class="auth-note">' + icon('shield') + '<span>Naya account request bhejein — owner (INAM ASHRAF) allow karenge, phir aap login kar sakenge.</span></div>');
+        '<div class="auth-note">' + icon('shield') + '<span>Naya account request bhejein — owner allow karenge, phir aap login kar sakenge.</span></div>');
     }
     if (view === 'signup') {
       return authShellHtml('<h2 class="auth-title">Naya Account Request Karein</h2>' +
-        '<p class="auth-sub">Apni maloomat likhein — account ban jayega, lekin login tabhi hoga jab owner (INAM ASHRAF) allow karenge.</p>' +
+        '<p class="auth-sub">Apni maloomat likhein — account ban jayega, lekin login tabhi hoga jab owner allow karenge.</p>' +
         '<form class="auth-form" data-auth-form="signup" novalidate>' +
           authField('auth-su-name', 'Poora Naam', 'text', 'name', 'name', 'Jaise: Ali Raza', ' maxlength="80" autocapitalize="words"') +
           authField('auth-su-phone', 'Phone Number (optional)', 'tel', 'phone', 'tel', '03xx-xxxxxxx', ' inputmode="tel" maxlength="30"', true) +
@@ -694,7 +695,7 @@
     if (view === 'pending') {
       return authShellHtml('<div class="auth-state"><div class="auth-badge warn">' + icon('clock') + '</div>' +
         '<h2 class="auth-title">Owner Ki Approval Ka Intezar</h2>' +
-        '<p class="auth-sub">Aap ki request <b>' + esc(opts.email || '') + '</b> ke liye owner (INAM ASHRAF) ko bhej di gayi hai. Owner jab Allow karenge, tabhi app khulegi.</p>' +
+        '<p class="auth-sub">Aap ki request <b>' + esc(opts.email || '') + '</b> ke liye owner ko bhej di gayi hai. Owner jab Allow karenge, tabhi app khulegi.</p>' +
         '<div class="auth-actions">' +
           '<button type="button" class="btn btn-primary btn-block" data-action="access-recheck">' + icon('refresh') + ' Status Dobara Check Karein</button>' +
           '<button type="button" class="btn btn-ghost btn-block" data-action="logout">' + icon('lock') + ' Logout Karein</button>' +
@@ -707,7 +708,7 @@
         '<h2 class="auth-title">' + (rejected ? 'Access Band Hai' : 'Access Allow Nahi Hua') + '</h2>' +
         '<p class="auth-sub">' + (rejected
           ? 'Owner ne <b>' + esc(opts.email || '') + '</b> ka access band kiya hua hai. Agar yeh galti se hua hai to dobara request bhejein ya owner se rabta karein.'
-          : 'Aap ka email <b>' + esc(opts.email || '') + '</b> abhi approved list me nahi hai. Owner (INAM ASHRAF) se access allow karwayein.') + '</p>' +
+          : 'Aap ka email <b>' + esc(opts.email || '') + '</b> abhi approved list me nahi hai. Owner se access allow karwayein.') + '</p>' +
         (opts.message ? '<div class="auth-msg err" role="alert">' + icon('alert') + '<span>' + esc(opts.message) + '</span></div>' : '') +
         '<div class="auth-actions" style="margin-top:14px">' +
           '<button type="button" class="btn btn-primary btn-block" data-action="access-request-self">' + icon(rejected ? 'refresh' : 'users') + (rejected ? ' Dobara Request Bhejein' : ' Owner Ko Request Bhejein') + '</button>' +
@@ -765,7 +766,7 @@
     document.body.classList.add('auth-locked');
     gate.innerHTML = authGateHtml(view, auth.opts);
     gate.hidden = false;
-    if (!cloud.loaded) document.title = 'Login — INAM MOBILE STUDIO Shop Ledger';
+    if (!cloud.loaded) document.title = 'inammobilestudio.pk';
     if (view === 'login' || view === 'signup' || view === 'forgot' || view === 'newpass') {
       var first = gate.querySelector('input');
       if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
@@ -2252,7 +2253,7 @@
       statCard('blue', 'trendingUp', 'Net Cash', money(t.net), 'Wasool − Kharcha (Larka salary bhi shamil)');
 
     var html = '<section class="view">' +
-      viewHead('HISAB KITAB', 'Assalam-o-Alaikum, ' + db.settings.ownerName,
+      viewHead('HISAB KITAB', 'Assalam-o-Alaikum',
         db.settings.shopName + ' ka mukammal hisab ek nazar me — bill, wasool, udhar, kharcha aur larko ka hisab.',
         '<span class="chip" style="padding:8px 12px">' + icon('calendar') + '<b>' + esc(fmtDateLong(todayISO())) + '</b></span>' +
         '<button type="button" class="btn btn-primary btn-sm" data-action="quick-add">' + icon('plus') + ' Naya Hisab</button>') +
@@ -4949,8 +4950,8 @@
   }
 
   function backupJson() {
-    var payload = { app: 'INAM MOBILE STUDIO — Shop Ledger', version: 1, exportedAt: new Date().toISOString(), data: db };
-    downloadBlob('inam-mobile-studio-backup-' + todayISO() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    var payload = { app: 'inammobilestudio.pk', version: 1, exportedAt: new Date().toISOString(), data: db };
+    downloadBlob('inammobilestudio.pk-backup-' + todayISO() + '.json', JSON.stringify(payload, null, 2), 'application/json');
     toast('Backup file download ho gayi');
   }
 
@@ -5024,7 +5025,7 @@
       rows.push(['Booking', b.no || '', b.date || '', b.name || '', b.phone || '', '', b.model || '', b.service || '', '', '', '', bookingStatusMeta(b.status).label, '', (b.readyDate ? 'Ready: ' + b.readyDate + ' | ' : '') + (b.notes || '')]);
     });
     var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
-    downloadBlob('inam-mobile-studio-hisab-' + todayISO() + '.csv', csv, 'text/csv;charset=utf-8;');
+    downloadBlob('inammobilestudio.pk-hisab-' + todayISO() + '.csv', csv, 'text/csv;charset=utf-8;');
     toast('CSV file download ho gayi — Excel me kholein');
   }
 
@@ -5036,7 +5037,7 @@
       rows.push([g.name || '', g.phone || '', g.txCount, g.bookingCount, g.icloudCount, g.pending || 0, g.lastDate || '', g.models.concat(g.services).join(' | ')]);
     });
     var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
-    downloadBlob('inam-mobile-studio-customers-' + todayISO() + '.csv', csv, 'text/csv;charset=utf-8;');
+    downloadBlob('inammobilestudio.pk-customers-' + todayISO() + '.csv', csv, 'text/csv;charset=utf-8;');
     toast('Customer numbers ki CSV download ho gayi');
   }
 
@@ -5248,14 +5249,10 @@
   function applySettings() {
     var s = db.settings;
     var bn = $('.brand-name');
-    if (bn) bn.textContent = s.shopName;
-    var bo = $('#brandOwner');
-    if (bo) bo.textContent = s.ownerName;
+    if (bn) bn.textContent = 'inammobilestudio.pk';
     var fs = $('#footShop');
-    if (fs) fs.textContent = s.shopName;
-    var fo = $('#footOwner');
-    if (fo) fo.textContent = s.ownerName;
-    document.title = s.shopName + ' — Shop Ledger';
+    if (fs) fs.textContent = 'inammobilestudio.pk';
+    document.title = 'inammobilestudio.pk';
   }
 
   function renderTabs() {
@@ -5671,7 +5668,7 @@
       // Recovery link (password reset) URL me type=recovery lekar aata hai
       if (/(^|[#&?])type=recovery(&|$)/.test(String(location.hash || ''))) auth.recovery = true;
       document.body.classList.add('auth-locked');
-      document.title = 'Login — INAM MOBILE STUDIO Shop Ledger';
+      document.title = 'inammobilestudio.pk';
       updateSyncUi();
       onlineBoot();
     } else {

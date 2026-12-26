@@ -1,5 +1,5 @@
 /* ============================================================
-   INAM MOBILE STUDIO — Online (Cloud) Config
+   inammobilestudio.pk — Online (Cloud) Config
    ------------------------------------------------------------
    ONLINE CHALANE KE LIYE:
    1) supabase.com par free project banayein (guide: ONLINE-SETUP.md)
