@@ -1,7 +1,7 @@
 {
-  "name": "INAM MOBILE STUDIO — Shop Ledger",
-  "short_name": "INAM Ledger",
-  "description": "INAM MOBILE STUDIO ka mukammal hisab kitab: Mobile Sale, Software, Repairing, Udhar, Kharcha aur Shop ka Larka ka Hisab. Online login + cloud sync, aur offline bhi. Owner: INAM ASHRAF.",
+  "name": "inammobilestudio.pk",
+  "short_name": "inammobilestudio.pk",
+  "description": "Total Hisab, Mobile Sale, Software, Repairing, Booking, Udhar, Kharcha, Shop ka Larka, Shop Keeper aur iCloud ID ka hisab ek jagah. Online login + cloud sync, aur offline bhi.",
   "id": "./index.html",
   "start_url": "./index.html#dashboard",
   "scope": "./",
