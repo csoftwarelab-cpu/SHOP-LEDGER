@@ -1,28 +1,69 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>INAM MOBILE STUDIO — Shop Ledger</title>
-  <meta name="description" content="INAM MOBILE STUDIO ka mukammal hisab kitab: Mobile Sale, Software, Repairing, Udhar, Kharcha, Larko ka Hisab aur iCloud ID record. Owner: INAM ASHRAF.">
+  <meta name="description" content="INAM MOBILE STUDIO (Owner: INAM ASHRAF) ka mukammal shop ledger — Total Hisab, Mobile Sale, Software, Repairing, Booking, Udhar, Kharcha, Shop ka Larka, Shop Keeper aur iCloud ID ka hisab ek jagah. Owner-approved login ke saath cloud sync.">
+  <meta name="author" content="INAM ASHRAF">
+  <meta name="application-name" content="INAM Ledger">
   <meta name="theme-color" content="#0b1236">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="INAM Ledger">
-  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="INAM MOBILE STUDIO — Shop Ledger">
+  <meta property="og:title" content="INAM MOBILE STUDIO — Shop Ledger">
+  <meta property="og:description" content="Shop ka mukammal hisab ek jagah — Total, Sale, Software, Repairing, Booking, Udhar, Kharcha, Larka, Keeper aur iCloud ID. Owner-approved login + cloud sync.">
+  <meta property="og:url" content="https://csoftwarelab-cpu.github.io/SHOP-LEDGER/">
+  <meta property="og:image" content="https://csoftwarelab-cpu.github.io/SHOP-LEDGER/assets/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="INAM MOBILE STUDIO — Shop Ledger">
+  <meta name="twitter:description" content="Shop ka mukammal hisab ek jagah — Owner: INAM ASHRAF.">
+  <link rel="manifest" href="manifest.webmanifest?v=14">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=14">
+  <noscript>
+    <style>
+      body.auth-locked .auth-gate { display: none !important; }
+      body.auth-locked .app-shell { display: block !important; }
+    </style>
+  </noscript>
 </head>
-<body>
+<body class="auth-locked">
   <!-- Branded wallpaper -->
   <div class="wallpaper" aria-hidden="true"></div>
   <div class="wallpaper-overlay" aria-hidden="true"></div>
 
+  <!-- Online mode: Login / Account gate. Pehle se yahan static loading card hai taake
+       JS load hone se pehle koi bhi app data nazar na aaye. Local mode me JS isay hata deta hai. -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card card">
+      <div class="auth-brand">
+        <img src="assets/logo.svg" alt="" class="auth-logo" width="54" height="54">
+        <div class="auth-brand-text">
+          <div class="auth-shop">INAM MOBILE STUDIO</div>
+          <div class="auth-tag">Shop Ledger · Online</div>
+        </div>
+      </div>
+      <div class="auth-state">
+        <div class="auth-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </div>
+        <h2 class="auth-title">App Load Ho Rahi Hai…</h2>
+        <p class="auth-sub">Login aur owner approval check ho raha hai. Internet connection banaye rakhein.</p>
+      </div>
+    </div>
+    <div class="auth-foot">Aap ka hisab cloud par mehfooz · Owner: INAM ASHRAF</div>
+  </div>
+
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#dashboard" aria-label="INAM MOBILE STUDIO">
+      <a class="brand" href="#dashboard" aria-label="INAM MOBILE STUDIO — Hisab">
         <img src="assets/logo.svg" alt="INAM MOBILE STUDIO logo" class="brand-logo" width="52" height="52">
         <span class="brand-text">
           <span class="brand-name">INAM MOBILE STUDIO</span>
@@ -30,6 +71,9 @@
         </span>
       </a>
       <div class="topbar-actions">
+        <button type="button" id="syncChip" class="sync-chip hidden" data-action="sync-now" aria-live="polite">
+          <span class="sync-label">Synced</span>
+        </button>
         <button type="button" id="installBtn" class="btn btn-ghost btn-sm" data-action="install" hidden>
           <span class="btn-ico" data-icon="download"></span> Install App
         </button>
@@ -43,13 +87,13 @@
 
     <main id="main" class="main" tabindex="-1">
       <noscript>
-        <div class="empty-card">Is app ko chalane ke liye JavaScript on karein.</div>
+        <div class="empty-card">Is app ko chalane ke liye JavaScript on karein. (Enable JavaScript in your browser.)</div>
       </noscript>
     </main>
 
     <footer class="footer">
       <span>© <span id="year"></span> <strong id="footShop">INAM MOBILE STUDIO</strong> — Owner: <strong id="footOwner">INAM ASHRAF</strong></span>
-      <span class="footer-note">Data aap ke browser me mehfooz save hota hai</span>
+      <span class="footer-note" id="footNote">Data aap ke browser me mehfooz save hota hai</span>
     </footer>
   </div>
 
@@ -60,6 +104,7 @@
   <!-- Print area (hidden on screen, visible on paper) -->
   <div id="printArea" class="print-area" aria-hidden="true"></div>
 
-  <script src="js/app.js" defer></script>
+  <script src="js/online-config.js?v=14"></script>
+  <script src="js/app.js?v=14" defer></script>
 </body>
 </html>

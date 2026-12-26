@@ -1,7 +1,7 @@
 {
   "name": "INAM MOBILE STUDIO — Shop Ledger",
   "short_name": "INAM Ledger",
-  "description": "INAM MOBILE STUDIO ka mukammal hisab kitab: Mobile Sale, Software, Repairing, Udhar, Kharcha aur Larko ka Hisab. Owner: INAM ASHRAF.",
+  "description": "INAM MOBILE STUDIO ka mukammal hisab kitab: Mobile Sale, Software, Repairing, Udhar, Kharcha aur Shop ka Larka ka Hisab. Online login + cloud sync, aur offline bhi. Owner: INAM ASHRAF.",
   "id": "./index.html",
   "start_url": "./index.html#dashboard",
   "scope": "./",
@@ -18,6 +18,7 @@
     { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "Total Hisab", "short_name": "Total", "url": "./index.html#total", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "Naya Bill (Mobile Sale)", "short_name": "Naya Bill", "url": "./index.html#sale", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "Udhar / Baqaya", "short_name": "Udhar", "url": "./index.html#udhar", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "Repairing", "short_name": "Repair", "url": "./index.html#repair", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }

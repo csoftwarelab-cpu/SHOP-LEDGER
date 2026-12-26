@@ -1,11 +1,13 @@
 /* INAM MOBILE STUDIO — Service Worker (offline support) */
-const CACHE = 'ims-ledger-v2';
+const CACHE = 'ims-ledger-v14';
 const ASSETS = [
   './',
   './index.html',
-  './css/styles.css',
-  './js/app.js',
-  './manifest.webmanifest',
+  './css/styles.css?v=14',
+  './js/online-config.js?v=14',
+  './js/app.js?v=14',
+  './js/vendor/supabase.min.js',
+  './manifest.webmanifest?v=14',
   './assets/wallpaper.svg',
   './assets/logo.svg',
   './assets/icon-192.png',
@@ -49,7 +51,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache first, then network (and cache the result)
+  // App code (JS / CSS): network first taake naye updates foran milein; offline par cache se chale
+  if (/\.(?:js|css)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || new Response('', { status: 504 })))
+    );
+    return;
+  }
+
+  // Static assets (images, manifest, icons): cache first, then network (and cache the result)
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
