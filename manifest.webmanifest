@@ -1,7 +1,7 @@
 {
   "name": "inammobilestudio.pk",
   "short_name": "inammobilestudio.pk",
-  "description": "Professional mobile shop ledger: Overview, Sales, Software, Repairs, Bookings, Credit, Expenses, Staff, Store Keeper and iCloud ID records. Secure sign-in with cloud sync and offline access.",
+  "description": "Professional mobile shop ledger: Overview, Mobile Purchase & Sale, Sales, Software, Repairs, Bookings, Credit, Expenses, Staff, Store Keeper and iCloud ID records. Secure sign-in with cloud sync and offline access.",
   "id": "./index.html",
   "start_url": "./index.html#dashboard",
   "scope": "./",
@@ -9,7 +9,7 @@
   "orientation": "any",
   "background_color": "#f4f7fb",
   "theme_color": "#f4f7fb",
-  "lang": "ur-PK",
+  "lang": "en-PK",
   "dir": "ltr",
   "categories": ["business", "finance", "productivity"],
   "icons": [
@@ -20,6 +20,7 @@
   "shortcuts": [
     { "name": "Overview", "short_name": "Overview", "url": "./index.html#total", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "New Bill (Sale)", "short_name": "New Bill", "url": "./index.html#sale", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mobile Purchase & Sale", "short_name": "Buy/Sell", "url": "./index.html#trade", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "Outstanding / Credit", "short_name": "Credit", "url": "./index.html#udhar", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "Repairing", "short_name": "Repair", "url": "./index.html#repair", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
   ]
