@@ -1,8 +1,11 @@
-# INAM MOBILE STUDIO — Shop Ledger
+# inammobilestudio.pk
 
 **Owner: INAM ASHRAF**
 
-🌐 **Live Website (kisi bhi mobile / PC se kholein):** **https://csoftwarelab-cpu.github.io/SHOP-LEDGER/**
+🌐 **Live Website (abhi chal raha hai):** **https://csoftwarelab-cpu.github.io/SHOP-LEDGER/**
+🌐 **Target domain:** **https://inammobilestudio.pk/** — domain abhi registered nahi hai (PKNIC me available); register + DNS ke baad isi name par live ho jayega. Steps: [`DOMAIN-SETUP.md`](DOMAIN-SETUP.md).
+
+Website par brand sirf **`inammobilestudio.pk`** dikhta hai — header, login, footer, title, PWA manifest sab me purana "INAM MOBILE STUDIO / Shop Ledger" naam hata diya gaya hai.
 
 Mobile shop ka mukammal hisab kitab — Mobile Sale/Bill, Mobile Software Hisab, Mobile Repairing Hisab, Udhar/Cash, Shop ka Kharcha, Shop ka Larka ka Hisab, Shop Keeper ka alag khata, iCloud ID record aur WhatsApp reminders. App **online website** ki tarah bhi chal sakti hai (har user ka apna login, data cloud par mehfooz) aur **offline** bhi — internet na ho to bhi kaam chalta rehta hai.
 
