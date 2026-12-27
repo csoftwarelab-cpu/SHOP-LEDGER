@@ -8,12 +8,17 @@ Abhi chal raha link: **https://csoftwarelab-cpu.github.io/SHOP-LEDGER/**
 
 ## Step 1 — Domain register karein (payment aap karein)
 
-**Official PKNIC (`.pk` registry):**
-1. https://pknic.net.pk/ kholein → **Domain Lookup (WHOIS)** me `inammobilestudio.pk` check karein (available dikhega).
-2. **Sign Up** karein (registrant details: naam, CNIC/passport, email, phone).
-3. **Billing → Add Domain Credits** (card / available payment option).
-4. **Register Domain → Register Domains** → `inammobilestudio.pk` register karein.
-5. PKNIC price (2026): **Rs. 2100 / year**, biennial billing (2 saal ke liye Rs. 4200 approx). International registrant `$15.99/year`.
+**Official PKNIC (`.pk` registry)** — Sign Up page browser me khul raha hai: https://pknic.net.pk/create-user.html
+1. https://pknic.net.pk/ → **Sign Up** (ya upar wala direct link) → **Create new account**.
+2. Form me bharein:
+   - **Organization Name:** `inammobilestudio.pk` (ya apni registered business/legal name)
+   - **Role Name:** `Domain Manager`
+   - **Contact First / Last Name**, **Address**, **City** (`Gujranwala`), **Country** (`Pakistan`), **State** (`Punjab`), **Postal Code**, **Email** (working email — verification/OTP yahan aayega), **Phone**
+   - **Username** (letter se shuru), **Password** ×2, **Security question/public + answer**, **Agree** checkbox → **Create New Account**
+3. Email verify kar ke **My Account → Billing → Add Domain Credits**:
+   - PKNIC payment methods: **Credit Card**, **Pre-paid Card** (reseller se: https://pk6.pknic.net.pk/pk5/ppc.PK), ya **Cheque / Bank Draft** ('PKNIC (PVT) Ltd', payment slip ke saath, Lahore office). **Cash nahi hota.**
+   - Price (2026): **Rs. 2100 / year**, biennial billing (2 saal = Rs. 4200 approx). International: `$15.99/year`.
+4. **Register Domain → Register Domains** → `inammobilestudio.pk` select karein, registrant/owner details (CNIC/naam) sahi bharein → submit.
 
 > Agar aap local reseller se Easypaisa/JazzCash se lena chahte hain to bhi theek hai — bas domain aap ke naam par registered hona chahiye aur aap ko **DNS / Nameserver edit** ka access milna chahiye.
 
