@@ -64,6 +64,7 @@
     { id: 'dashboard', label: 'Ledger', short: 'Ledger', icon: 'dashboard' },
     { id: 'total', label: 'Total', short: 'Total', icon: 'coins' },
     { id: 'sale', label: 'Mobile Sale', short: 'Sale', icon: 'smartphone' },
+    { id: 'trade', label: 'Purchase & Sale', short: 'Buy/Sell', icon: 'arrowUpRight' },
     { id: 'software', label: 'Software', short: 'Software', icon: 'cpu' },
     { id: 'repair', label: 'Repairing', short: 'Repair', icon: 'wrench' },
     { id: 'booking', label: 'Booking', short: 'Booking', icon: 'calendar' },
@@ -132,8 +133,27 @@
     { dir: 'pay', kind: 'Payment', l: 'Received − Payment' },
     { dir: 'pay', kind: 'Advance', l: 'Received − Advance' },
     { dir: 'pay', kind: 'Bonus', l: 'Received − Bonus' },
-    { dir: 'pay', kind: 'Other', l: 'Received − Other' }
+    { dir: 'pay', kind: 'Other', l: 'Received - Other' }
   ];
+  const TRADE_STATUSES = [
+    { v: 'pending', l: 'Pending' },
+    { v: 'received', l: 'Received' }
+  ];
+  const TRADE_STATUS_LABELS = { pending: 'Pending', received: 'Received' };
+  const TRADE_META = {
+    purchase: {
+      coll: 'devicePurchases', counter: 'purchase', prefix: 'PUR', label: 'Mobile Purchase', short: 'Purchase',
+      docTitle: 'PURCHASE VOUCHER', party: 'Seller', icon: 'arrowDownLeft', cls: 't-purchase',
+      listId: 'tradePurchaseListArea', filterKey: 'tradePurchase', formTitle: 'Mobile Purchase Entry', editTitle: 'Edit Purchase Record',
+      emptyTitle: 'No mobile purchases yet', emptySub: 'Enter the seller ID card, phone, address, and device IMEI using the form above.'
+    },
+    sale: {
+      coll: 'deviceSales', counter: 'tradeSale', prefix: 'MS', label: 'Mobile Sale / Bill', short: 'Sale',
+      docTitle: 'MOBILE SALE INVOICE', party: 'Buyer', icon: 'arrowUpRight', cls: 't-tradesale',
+      listId: 'tradeSaleListArea', filterKey: 'tradeSale', formTitle: 'Mobile Sale / Bill', editTitle: 'Edit Sale Record',
+      emptyTitle: 'No mobile sales yet', emptySub: 'Enter the buyer, IMEI, and sale price using the form above - the bill will be saved separately and a WhatsApp message will be prepared.'
+    }
+  };
 
   // ============================================================
   // 2. SMALL HELPERS
@@ -227,9 +247,9 @@
         shopName: 'inammobilestudio.pk', ownerName: 'Store Owner', phone: '', address: '',
         waReminder: WA_DEFAULTS.waReminder, waPaid: WA_DEFAULTS.waPaid, waKeeper: WA_DEFAULTS.waKeeper, waAutoPaid: true
       },
-      counters: { sale: 1000, software: 1000, repair: 1000, booking: 1000 },
+      counters: { sale: 1000, software: 1000, repair: 1000, booking: 1000, purchase: 1000, tradeSale: 1000 },
       sales: [], software: [], repairs: [], expenses: [], workers: [], workerPays: [], icloud: [],
-      shopkeepers: [], shopkeeperPays: [], bookings: [], waLog: []
+      shopkeepers: [], shopkeeperPays: [], bookings: [], devicePurchases: [], deviceSales: [], waLog: []
     };
   }
   function normalizeDB(p) {
@@ -249,11 +269,11 @@
       out.settings.waAutoPaid = p.settings.waAutoPaid == null ? true : !!p.settings.waAutoPaid;
     }
     if (p.counters && typeof p.counters === 'object') {
-      ['sale', 'software', 'repair', 'booking'].forEach(function (k) {
+      ['sale', 'software', 'repair', 'booking', 'purchase', 'tradeSale'].forEach(function (k) {
         out.counters[k] = Math.max(1000, parseInt(p.counters[k], 10) || 1000);
       });
     }
-    ['sales', 'software', 'repairs', 'expenses', 'workers', 'workerPays', 'icloud', 'shopkeepers', 'shopkeeperPays', 'bookings', 'waLog'].forEach(function (k) {
+    ['sales', 'software', 'repairs', 'expenses', 'workers', 'workerPays', 'icloud', 'shopkeepers', 'shopkeeperPays', 'bookings', 'devicePurchases', 'deviceSales', 'waLog'].forEach(function (k) {
       if (Array.isArray(p[k])) out[k] = p[k].filter(function (x) { return x && typeof x === 'object'; });
     });
     // Ensure tx types are correct and numeric fields are numbers
@@ -337,6 +357,38 @@
         b.no = 'BK-' + out.counters.booking;
       }
     });
+    function normalizeTradeList(key, prefix, counterKey) {
+      var list = out[key];
+      var maxNo = 1000;
+      list.forEach(function (r) {
+        if (!r.id) r.id = uid();
+        r.no = String(r.no || '');
+        r.name = String(r.name || (prefix === 'PUR' ? 'Seller' : 'Buyer'));
+        r.phone = String(r.phone || '');
+        r.cnic = String(r.cnic || '');
+        r.address = String(r.address || '');
+        r.company = String(r.company || '');
+        r.model = String(r.model || '');
+        r.imei = String(r.imei || '');
+        r.amount = round2(Math.max(0, toNum(r.amount)));
+        r.status = r.status === 'received' ? 'received' : 'pending';
+        r.date = String(r.date || todayISO());
+        r.notes = String(r.notes || '');
+        r.createdAt = String(r.createdAt || new Date().toISOString());
+        r.updatedAt = String(r.updatedAt || r.createdAt);
+        var m = r.no.match(/(\d+)\s*$/);
+        if (m) maxNo = Math.max(maxNo, parseInt(m[1], 10) || 0);
+      });
+      out.counters[counterKey] = Math.max(out.counters[counterKey], maxNo);
+      list.forEach(function (r) {
+        if (!r.no) {
+          out.counters[counterKey] += 1;
+          r.no = prefix + '-' + out.counters[counterKey];
+        }
+      });
+    }
+    normalizeTradeList('devicePurchases', 'PUR', 'purchase');
+    normalizeTradeList('deviceSales', 'MS', 'tradeSale');
     out.waLog = out.waLog.filter(function (x) { return x && typeof x.at === 'string'; }).slice(-300);
     return out;
   }
@@ -410,7 +462,7 @@
     accessState.error = '';
     accessState.promise = null;
   }
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
 
   function stableStr(v) {
     if (v === null || typeof v !== 'object') return JSON.stringify(v);
@@ -421,11 +473,12 @@
   function hasLedgerShape(d) {
     if (!d || typeof d !== 'object') return false;
     return !!(d.settings || d.counters || Array.isArray(d.sales) || Array.isArray(d.software) || Array.isArray(d.repairs) ||
-      Array.isArray(d.expenses) || Array.isArray(d.workers) || Array.isArray(d.bookings) || Array.isArray(d.icloud));
+      Array.isArray(d.expenses) || Array.isArray(d.workers) || Array.isArray(d.bookings) || Array.isArray(d.icloud) ||
+      Array.isArray(d.devicePurchases) || Array.isArray(d.deviceSales));
   }
   function dbHasContent(d) {
     if (!d) return false;
-    return ['sales', 'software', 'repairs', 'expenses', 'workers', 'workerPays', 'icloud', 'shopkeepers', 'shopkeeperPays', 'bookings']
+    return ['sales', 'software', 'repairs', 'expenses', 'workers', 'workerPays', 'icloud', 'shopkeepers', 'shopkeeperPays', 'bookings', 'devicePurchases', 'deviceSales']
       .some(function (k) { return Array.isArray(d[k]) && d[k].length > 0; });
   }
   function readLocalDB() {
@@ -1378,7 +1431,9 @@
       workers: { payWorker: 'all' },
       shopkeepers: { q: '', keeper: 'all' },
       icloud: { q: '' },
-      booking: { q: '', status: 'all', custQ: '' }
+      booking: { q: '', status: 'all', custQ: '' },
+      tradePurchase: { q: '', status: 'all', period: 'all' },
+      tradeSale: { q: '', status: 'all', period: 'all' }
     },
     deferredPrompt: null
   };
@@ -2181,6 +2236,7 @@
     var tiles = [
       tile('#total', 't-total', 'coins', 'Total Ledger', 'Combined total of all'),
       tile('#sale', 't-sale', 'smartphone', 'Mobile Sale', (t.saleN || 0) + ' entries · ' + money(t.sale)),
+      tile('#trade', 't-purchase', 'arrowUpRight', 'Purchase & Sale', db.devicePurchases.length + (db.devicePurchases.length === 1 ? ' purchase' : ' purchases') + ' · ' + db.deviceSales.length + (db.deviceSales.length === 1 ? ' sale' : ' sales')),
       tile('#software', 't-software', 'cpu', 'Software', (t.softwareN || 0) + ' entries · ' + money(t.software)),
       tile('#repair', 't-repair', 'wrench', 'Repairing', (t.repairN || 0) + ' entries · ' + money(t.repair)),
       tile('#booking', 't-booking', 'calendar', 'Booking', db.bookings.length + ' bookings' + (bkReady ? ' · ' + bkReady + ' Ready' : bkComing ? ' · ' + bkComing + ' Coming' : '')),
@@ -2904,6 +2960,437 @@
     if (!g) return;
     if (!g.phone) { toast('This customer\'s number is not saved', 'error'); return; }
     copyTextValue(g.phone, (g.name || 'Customer') + '\'s number has been copied');
+  }
+
+  // ============================================================
+  // 8.6 MOBILE PURCHASE & SALE (SEPARATE MODULE)
+  // ------------------------------------------------------------
+  // Saved in db.devicePurchases and db.deviceSales. These records are
+  // never merged into allTx(), totals(), pendingCount(), or the customer
+  // directory, so the main ledger stays exactly the same.
+  // ============================================================
+  function tradeList(kind) { return db[TRADE_META[kind].coll]; }
+  function findTrade(kind, id) {
+    var meta = TRADE_META[kind];
+    if (!meta) return null;
+    return tradeList(kind).find(function (r) { return r.id === id; }) || null;
+  }
+  function tradeRemaining(r) { return r.status === 'received' ? 0 : round2(Math.max(0, r.amount || 0)); }
+  function tradePaid(r) { return r.status === 'received' ? round2(r.amount || 0) : 0; }
+  function tradeStatusLabel(status) { return status === 'received' ? 'Received' : 'Pending'; }
+  function tradeStatusPill(r) {
+    var ok = r.status === 'received';
+    return '<span class="pill ' + (ok ? 'pill-paid' : 'pill-pending') + '">' + (ok ? 'Received' : 'Pending') + '</span>';
+  }
+  function nextTradeNo(kind) {
+    var meta = TRADE_META[kind];
+    db.counters[meta.counter] = (parseInt(db.counters[meta.counter], 10) || 1000) + 1;
+    return meta.prefix + '-' + db.counters[meta.counter];
+  }
+  function previewTradeNo(kind) {
+    var meta = TRADE_META[kind];
+    return meta.prefix + '-' + ((parseInt(db.counters[meta.counter], 10) || 1000) + 1);
+  }
+  function tradeStatusSegHtml(prefix, status) {
+    var cur = status === 'received' ? 'received' : 'pending';
+    return '<div class="seg" role="radiogroup" aria-label="Payment Status">' +
+      TRADE_STATUSES.map(function (s) {
+        return '<label><input type="radio" name="status" value="' + s.v + '"' + (s.v === 'pending' ? ' id="' + prefix + '-status"' : '') + (cur === s.v ? ' checked' : '') + '><span>' + esc(s.l) + '</span></label>';
+      }).join('') + '</div>';
+  }
+  function tradeFormInner(kind, mode, rec, prefix) {
+    var meta = TRADE_META[kind];
+    rec = rec || {};
+    var noVal = rec.no || previewTradeNo(kind);
+    var dateVal = rec.date || todayISO();
+    var statusVal = rec.status === 'received' ? 'received' : 'pending';
+    var html = '';
+    if (kind === 'purchase') {
+      html += fld(prefix + '-no', 'Reference No <small>auto</small>', '<input id="' + prefix + '-no" class="input" type="text" value="' + esc(noVal) + '" readonly>', 'span-2');
+      html += fld(prefix + '-name', 'Seller Name', '<input id="' + prefix + '-name" name="name" class="input" type="text" placeholder="Seller\'s full name" value="' + esc(rec.name || '') + '" required autocomplete="off">', 'span-2');
+      html += fld(prefix + '-cnic', 'Seller ID Card / CNIC', '<input id="' + prefix + '-cnic" name="cnic" class="input" type="text" placeholder="e.g., 34101-1234567-1" value="' + esc(rec.cnic || '') + '" required autocomplete="off">', 'span-2');
+      html += fld(prefix + '-phone', 'Seller Phone Number', '<input id="' + prefix + '-phone" name="phone" class="input" type="tel" placeholder="03xx-xxxxxxx" value="' + esc(rec.phone || '') + '" required inputmode="tel" autocomplete="off">', 'span-2');
+      html += fld(prefix + '-address', 'Seller Address', '<input id="' + prefix + '-address" name="address" class="input" type="text" placeholder="House / street / area / city" value="' + esc(rec.address || '') + '" required autocomplete="off">', 'span-4');
+    } else {
+      html += fld(prefix + '-no', 'Bill No <small>auto</small>', '<input id="' + prefix + '-no" class="input" type="text" value="' + esc(noVal) + '" readonly>', 'span-2');
+      html += fld(prefix + '-name', 'Buyer Name', '<input id="' + prefix + '-name" name="name" class="input" type="text" placeholder="Buyer\'s full name" value="' + esc(rec.name || '') + '" required autocomplete="off">', 'span-2');
+      html += fld(prefix + '-phone', 'Buyer WhatsApp Number', '<input id="' + prefix + '-phone" name="phone" class="input" type="tel" placeholder="03xx-xxxxxxx (WhatsApp message will be prepared)" value="' + esc(rec.phone || '') + '" required inputmode="tel" autocomplete="off">', 'span-2');
+      html += fld(prefix + '-date', 'Sale Date', '<input id="' + prefix + '-date" name="date" class="input" type="date" value="' + esc(dateVal) + '" required>', 'span-2');
+    }
+    html += fld(prefix + '-company', 'Mobile Company', '<input id="' + prefix + '-company" name="company" class="input" type="text" list="dl-companies" placeholder="E.g., Samsung" value="' + esc(rec.company || '') + '" required autocomplete="off">', 'span-2');
+    html += fld(prefix + '-model', 'Model Number', '<input id="' + prefix + '-model" name="model" class="input" type="text" placeholder="E.g., Galaxy A15 / iPhone 13" value="' + esc(rec.model || '') + '" required autocomplete="off">', 'span-2');
+    html += fld(prefix + '-imei', 'IMEI Number', '<input id="' + prefix + '-imei" name="imei" class="input" type="text" placeholder="15-digit IMEI number" value="' + esc(rec.imei || '') + '" required inputmode="numeric" autocomplete="off">', 'span-2');
+    html += fld(prefix + '-amount', kind === 'purchase' ? 'Purchase Price (Rs)' : 'Sale Price (Rs)', '<input id="' + prefix + '-amount" name="amount" class="input input-money" type="number" min="0" step="1" inputmode="decimal" placeholder="0" value="' + (rec.amount ? esc(rec.amount) : '') + '" required>', 'span-2');
+    if (kind === 'purchase') {
+      html += fld(prefix + '-status', 'Payment Status', tradeStatusSegHtml(prefix, statusVal), 'span-2');
+      html += fld(prefix + '-date', 'Purchase Date', '<input id="' + prefix + '-date" name="date" class="input" type="date" value="' + esc(dateVal) + '" required>', 'span-2');
+      html += fld(prefix + '-notes', 'Notes <small>optional</small>', '<input id="' + prefix + '-notes" name="notes" class="input" type="text" placeholder="Warranty, device condition, or other details" value="' + esc(rec.notes || '') + '" autocomplete="off">', 'span-4');
+    } else {
+      html += fld(prefix + '-status', 'Payment Status', tradeStatusSegHtml(prefix, statusVal), 'span-2');
+      html += fld(prefix + '-notes', 'Notes <small>optional</small>', '<input id="' + prefix + '-notes" name="notes" class="input" type="text" placeholder="Warranty, device condition, or other details" value="' + esc(rec.notes || '') + '" autocomplete="off">', 'span-2');
+    }
+    return html;
+  }
+  function tradeFormActions(kind, mode) {
+    if (mode === 'edit') {
+      return '<div class="form-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button>' +
+        '<button type="submit" class="btn btn-primary">' + icon('check') + ' Update</button></div>';
+    }
+    var hint = kind === 'sale'
+      ? 'Saved separately from the main ledger - the WhatsApp message shows Pending / Received only'
+      : 'Saved separately from the main ledger';
+    return '<div class="form-actions"><span class="form-hint">' + icon('shield') + hint + '</span>' +
+      '<button type="button" class="btn btn-ghost" data-action="reset-form" data-form="tradeform-' + kind + '">' + icon('refresh') + ' Clear</button>' +
+      '<button type="submit" class="btn btn-primary">' + icon('check') + (kind === 'sale' ? ' Save Sale &amp; WhatsApp' : ' Save Purchase') + '</button></div>';
+  }
+  function filteredTrade(kind) {
+    var meta = TRADE_META[kind];
+    var f = state.filters[meta.filterKey];
+    var q = String(f.q || '').trim().toLowerCase();
+    var digits = q ? normPhone(q) : '';
+    return tradeList(kind).filter(function (r) {
+      if (f.status !== 'all' && r.status !== f.status) return false;
+      if (f.period !== 'all' && !inPeriod(r.date, f.period)) return false;
+      if (!q) return true;
+      var hay = [r.name, r.phone, r.cnic, r.address, r.company, r.model, r.imei, r.no, r.notes, tradeStatusLabel(r.status), fmtDate(r.date)].join(' ').toLowerCase();
+      if (hay.indexOf(q) !== -1) return true;
+      if (digits && normPhone([r.phone, r.imei, r.cnic].join(' ')).indexOf(digits) !== -1) return true;
+      return false;
+    }).sort(function (a, b) {
+      return String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+  }
+  function tradeEntryHtml(kind, r) {
+    var meta = TRADE_META[kind];
+    var received = r.status === 'received';
+    var device = [r.company, r.model].filter(Boolean).join(' ') || 'Mobile Device';
+    var actions = [];
+    if (!received) {
+      actions.push('<button type="button" class="btn btn-success btn-xs" data-action="trade-received" data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + icon('banknote') + ' Received</button>');
+    }
+    if (kind === 'sale') {
+      actions.push('<button type="button" class="btn btn-wa btn-xs" data-action="trade-wa" data-id="' + esc(r.id) + '">' + icon('wa') + ' WhatsApp</button>');
+    }
+    actions.push('<button type="button" class="icon-btn" title="Print" aria-label="Print" data-action="print-trade" data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + icon('printer') + '</button>');
+    actions.push('<button type="button" class="icon-btn" title="Edit" aria-label="Edit" data-action="edit-trade" data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + icon('edit') + '</button>');
+    actions.push('<button type="button" class="icon-btn danger" title="Delete" aria-label="Delete" data-action="delete-trade" data-kind="' + kind + '" data-id="' + esc(r.id) + '">' + icon('trash') + '</button>');
+    var metaParts = [];
+    metaParts.push('<span class="pill ' + (received ? 'pill-paid' : 'pill-pending') + '">' + (received ? 'Received' : 'Pending') + '</span>');
+    metaParts.push('<span class="chip">' + icon('receipt') + '<b>' + esc(r.no || '') + '</b></span>');
+    metaParts.push('<span class="chip">' + icon('calendar') + esc(fmtDate(r.date)) + '</span>');
+    metaParts.push('<span class="chip">' + icon('smartphone') + 'IMEI: <b>' + esc(r.imei || '-') + '</b></span>');
+    if (kind === 'purchase' && r.cnic) {
+      metaParts.push('<span class="chip">' + icon('fileText') + 'ID Card: <b>' + esc(r.cnic) + '</b></span>');
+    }
+    return '<article class="entry" data-entry-id="' + esc(r.id) + '">' +
+      '<div class="entry-ico ' + meta.cls + '">' + icon(meta.icon) + '</div>' +
+      '<div class="entry-main">' +
+        '<div class="entry-title"><span class="cust">' + esc(r.name || meta.party) + '</span>' +
+          (r.phone ? '<span class="entry-phone">' + icon('phone') + esc(r.phone) + '</span>' : '') + '</div>' +
+        '<div class="entry-line"><b>' + esc(device) + '</b></div>' +
+        '<div class="entry-meta">' + metaParts.join('') + '</div>' +
+        (kind === 'purchase' && r.address ? '<div class="entry-note">Address: ' + esc(r.address) + '</div>' : '') +
+        (r.notes ? '<div class="entry-note">Note: ' + esc(r.notes) + '</div>' : '') +
+      '</div>' +
+      '<div class="entry-side">' +
+        '<div class="entry-amounts"><div class="entry-amount">' + esc(money(r.amount)) + '</div><div class="entry-sub">' +
+          (received ? '<span class="ok">Received</span>' : '<span class="due">Pending</span>') +
+        '</div></div>' +
+        '<div class="entry-actions">' + actions.join('') + '</div>' +
+      '</div>' +
+    '</article>';
+  }
+  function tradeListAreaHtml(kind) {
+    var meta = TRADE_META[kind];
+    var all = tradeList(kind);
+    if (!all.length) {
+      return emptyState(meta.icon, meta.emptyTitle, meta.emptySub);
+    }
+    var list = filteredTrade(kind);
+    var tot = 0, recv = 0, pend = 0;
+    list.forEach(function (r) {
+      tot = round2(tot + (r.amount || 0));
+      recv = round2(recv + tradePaid(r));
+      pend = round2(pend + tradeRemaining(r));
+    });
+    var summary = '<div class="list-summary">' +
+      '<span class="chip">Records: <b>' + list.length + '</b></span>' +
+      '<span class="chip">Total: <b>' + esc(money(tot)) + '</b></span>' +
+      '<span class="chip">Received: <b style="color:#047857">' + esc(money(recv)) + '</b></span>' +
+      '<span class="chip">Pending: <b style="color:#b45309">' + esc(money(pend)) + '</b></span>' +
+      '</div>';
+    if (!list.length) {
+      return summary + emptyState('search', 'No matching record found', 'Change the search or filter and try again.');
+    }
+    return summary + '<div class="entry-list">' + list.map(function (r) { return tradeEntryHtml(kind, r); }).join('') + '</div>';
+  }
+  function tradeListToolbarHtml(kind) {
+    var meta = TRADE_META[kind];
+    var f = state.filters[meta.filterKey];
+    var statusOpts = [{ v: 'all', l: 'All Statuses' }].concat(TRADE_STATUSES);
+    var periodOpts = PERIODS.map(function (p) { return { v: p.v, l: p.l === 'All Time' ? 'All Times' : p.l }; });
+    var placeholder = kind === 'purchase'
+      ? 'Search: seller, phone, CNIC, address, IMEI, ref no...'
+      : 'Search: buyer, phone, IMEI, bill no, model...';
+    return '<div class="list-toolbar">' +
+      '<div class="search-box">' + icon('search') + '<input type="search" class="input" placeholder="' + esc(placeholder) + '" aria-label="' + esc(meta.label) + ' search" data-filter-view="' + meta.filterKey + '" data-filter-key="q" value="' + esc(f.q) + '"></div>' +
+      '<select class="input" aria-label="Status filter" data-filter-view="' + meta.filterKey + '" data-filter-key="status">' + optionsHtml(statusOpts, f.status) + '</select>' +
+      '<select class="input" aria-label="Period filter" data-filter-view="' + meta.filterKey + '" data-filter-key="period">' + optionsHtml(periodOpts, f.period) + '</select>' +
+      '</div>';
+  }
+  function renderTradeView() {
+    var purchases = db.devicePurchases, sales = db.deviceSales;
+    var pTotal = 0, pRecv = 0, pPend = 0, pPendN = 0;
+    purchases.forEach(function (r) {
+      pTotal = round2(pTotal + (r.amount || 0));
+      pRecv = round2(pRecv + tradePaid(r));
+      pPend = round2(pPend + tradeRemaining(r));
+      if (tradeRemaining(r) > 0) pPendN++;
+    });
+    var sTotal = 0, sRecv = 0, sPend = 0, sRecvN = 0, sPendN = 0;
+    sales.forEach(function (r) {
+      sTotal = round2(sTotal + (r.amount || 0));
+      sRecv = round2(sRecv + tradePaid(r));
+      sPend = round2(sPend + tradeRemaining(r));
+      if (r.status === 'received') sRecvN++; else sPendN++;
+    });
+    var stats = statCard('green', 'arrowDownLeft', 'Mobile Purchases', String(purchases.length), money(pTotal) + ' total purchase price') +
+      statCard('amber', 'coins', 'Purchase Pending', money(pPend), pPendN + ' pending payment' + (pPendN === 1 ? '' : 's')) +
+      statCard('cyan', 'arrowUpRight', 'Mobile Sales', String(sales.length), money(sTotal) + ' total sale bills') +
+      statCard('green', 'banknote', 'Sale Received', money(sRecv), sRecvN + ' received bill' + (sRecvN === 1 ? '' : 's')) +
+      statCard('rose', 'wallet', 'Sale Pending', money(sPend), sPendN + ' pending bill' + (sPendN === 1 ? '' : 's'));
+
+    var purchaseCard = '<div class="card card-pad mt" id="tradePurchaseCard">' +
+      '<div class="card-head"><div style="display:flex;align-items:center;gap:11px"><span class="form-title-ico acc-green">' + icon('arrowDownLeft') + '</span>' +
+      '<div><h3 class="card-title">Mobile Purchase Entry</h3><p class="card-sub">Buying a mobile? Enter the seller ID card, phone, address, and device IMEI. Required fields must be filled; purchase records do not affect the main ledger.</p></div></div></div>' +
+      '<form id="tradeform-purchase" data-trade-form data-trade-kind="purchase" data-mode="add" autocomplete="off"><div class="form-grid">' +
+        tradeFormInner('purchase', 'add', null, 'tp') +
+      '</div>' + tradeFormActions('purchase', 'add') + '</form>' +
+      '</div>';
+    var purchaseList = '<div class="card card-pad mt" id="tradePurchaseListCard">' +
+      '<div class="card-head"><div><h3 class="card-title">' + icon('clipboard') + 'Mobile Purchase Records</h3>' +
+      '<p class="card-sub">Search purchases, mark payment received, print the purchase voucher, edit, or delete a record.</p></div></div>' +
+      tradeListToolbarHtml('purchase') +
+      '<div id="tradePurchaseListArea">' + tradeListAreaHtml('purchase') + '</div>' +
+      '</div>';
+    var saleCard = '<div class="card card-pad mt" id="tradeSaleCard">' +
+      '<div class="card-head"><div style="display:flex;align-items:center;gap:11px"><span class="form-title-ico">' + icon('arrowUpRight') + '</span>' +
+      '<div><h3 class="card-title">Mobile Sale / Bill</h3><p class="card-sub">Selling a mobile? Enter the buyer, IMEI, and sale price. On save, WhatsApp opens with a ready message for the buyer showing Pending or Received only - tap Send to deliver it.</p></div></div></div>' +
+      '<form id="tradeform-sale" data-trade-form data-trade-kind="sale" data-mode="add" autocomplete="off"><div class="form-grid">' +
+        tradeFormInner('sale', 'add', null, 'ts') +
+      '</div>' + tradeFormActions('sale', 'add') + '</form>' +
+      '</div>';
+    var saleList = '<div class="card card-pad mt" id="tradeSaleListCard">' +
+      '<div class="card-head"><div><h3 class="card-title">' + icon('clipboard') + 'Mobile Sale Records / Bills</h3>' +
+      '<p class="card-sub">Search sale bills, send the WhatsApp message again, print the sale invoice, mark payment received, edit, or delete a record.</p></div></div>' +
+      tradeListToolbarHtml('sale') +
+      '<div id="tradeSaleListArea">' + tradeListAreaHtml('sale') + '</div>' +
+      '</div>';
+
+    return '<section class="view">' +
+      datalistsHtml() +
+      viewHead('MOBILE PURCHASE & SALE', 'Purchase & Sale',
+        'A separate module to buy and sell mobiles. Purchase records keep the seller ID card, phone, address, and IMEI; sale records keep the IMEI, bill, and buyer details, and prepare a WhatsApp message to the buyer.',
+        '<span class="chip" style="padding:8px 12px">' + icon('lock') + 'Separate from main ledger</span>') +
+      '<div class="trade-note" style="margin-top:0">' + icon('info') +
+        '<span><b>Separate records:</b> Mobile Purchase and Mobile Sale entries are saved separately and do not change your main ledger, Total, Credit, or Mobile Sale accounts. Payment status is kept as <b>Pending</b> or <b>Received</b> only.</span></div>' +
+      '<div class="stats-grid" style="margin-top:16px">' + stats + '</div>' +
+      purchaseCard + purchaseList + saleCard + saleList +
+    '</section>';
+  }
+  function readTradeForm(form, kind) {
+    var fd = new FormData(form);
+    var get = function (k) {
+      var v = fd.get(k);
+      return typeof v === 'string' ? v.trim() : '';
+    };
+    var name = get('name');
+    var phone = get('phone');
+    var cnic = kind === 'purchase' ? get('cnic') : '';
+    var address = kind === 'purchase' ? get('address') : '';
+    var company = get('company');
+    var model = get('model');
+    var imei = get('imei');
+    var amount = round2(Math.max(0, toNum(get('amount'))));
+    var date = get('date') || todayISO();
+    var notes = get('notes');
+    var status = get('status') === 'received' ? 'received' : 'pending';
+    var errors = [];
+    if (!name) errors.push(kind === 'purchase' ? 'Enter the seller name' : 'Enter the buyer name');
+    if (kind === 'purchase' && !cnic) errors.push('Enter the seller ID card / CNIC number');
+    if (normPhone(phone).length < 7) errors.push(kind === 'purchase' ? 'Enter the seller phone number (03xx-xxxxxxx)' : 'Enter the buyer WhatsApp number (03xx-xxxxxxx)');
+    if (kind === 'purchase' && !address) errors.push('Enter the seller address');
+    if (!company) errors.push('Enter the mobile company');
+    if (!model) errors.push('Enter the model number');
+    if (!imei) errors.push('Enter the IMEI number');
+    if (!(amount > 0)) errors.push(kind === 'purchase' ? 'Enter a purchase price greater than 0' : 'Enter a sale price greater than 0');
+    if (errors.length) { toast(errors[0], 'error'); return null; }
+    return { name: name, phone: phone, cnic: cnic, address: address, company: company, model: model, imei: imei, amount: amount, status: status, date: date, notes: notes };
+  }
+  function tradeSaleWaText(s) {
+    var shop = db.settings.shopName || 'inammobilestudio.pk';
+    var owner = db.settings.ownerName || '';
+    var device = [s.company, s.model].filter(Boolean).join(' ') || 'Mobile Phone';
+    var statusLine = s.status === 'received' ? 'Received (full payment received)' : ('Pending (' + money(s.amount) + ' pending)');
+    return [
+      'Hello ' + (s.name || 'Customer') + '! Thank you for your purchase from ' + shop + '.',
+      '',
+      'Bill No: ' + (s.no || '-'),
+      'Date: ' + fmtDate(s.date),
+      'Device: ' + device,
+      'IMEI: ' + (s.imei || '-'),
+      'Total: ' + money(s.amount),
+      'Status: ' + statusLine,
+      '',
+      'For any questions, reply to this message on WhatsApp.',
+      '- ' + shop + (owner ? ' (' + owner + ')' : '')
+    ].join('\n');
+  }
+  function handleTradeSubmit(form) {
+    var kind = form.dataset.tradeKind;
+    var meta = TRADE_META[kind];
+    if (!meta) return;
+    var isEdit = form.dataset.mode === 'edit';
+    var data = readTradeForm(form, kind);
+    if (!data) return;
+    var f = state.filters[meta.filterKey];
+    if (isEdit) {
+      var rec = findTrade(kind, form.dataset.id || '');
+      if (!rec) { toast('Record not found', 'error'); closeModal(); return; }
+      var prev = Object.assign({}, rec);
+      Object.assign(rec, data, { updatedAt: new Date().toISOString() });
+      if (!saveDB()) { Object.assign(rec, prev); return; }
+      closeModal();
+      render();
+      toast(meta.label + ' updated - ' + rec.no);
+      return;
+    }
+    f.q = '';
+    f.status = 'all';
+    f.period = 'all';
+    var prevCounter = db.counters[meta.counter];
+    var now = new Date().toISOString();
+    var entry = Object.assign({ id: uid(), no: nextTradeNo(kind), createdAt: now, updatedAt: now }, data);
+    var list = tradeList(kind);
+    list.push(entry);
+    if (!saveDB()) {
+      list.pop();
+      db.counters[meta.counter] = prevCounter;
+      return;
+    }
+    render();
+    if (kind === 'sale') {
+      var msg = tradeSaleWaText(entry);
+      var logLen = db.waLog.length;
+      if (normPhone(entry.phone).length >= 7 && waOpen(entry.phone, msg)) {
+        waLogPush({ kind: 'trade-sale', refId: entry.id, name: entry.name, phone: entry.phone, amount: entry.amount, remaining: tradeRemaining(entry), text: msg });
+        if (!saveDB()) db.waLog.length = logLen;
+        toast('Sale saved (' + entry.no + ') - WhatsApp message is ready, tap Send');
+      } else {
+        toast('Sale saved (' + entry.no + ')');
+      }
+    } else {
+      toast('Purchase saved (' + entry.no + ')');
+    }
+  }
+  function sendTradeSaleWa(id) {
+    var rec = findTrade('sale', id);
+    if (!rec) return;
+    if (normPhone(rec.phone).length < 7) { toast('Buyer WhatsApp number is not saved', 'error'); return; }
+    var msg = tradeSaleWaText(rec);
+    if (!waOpen(rec.phone, msg)) return;
+    var logLen = db.waLog.length;
+    waLogPush({ kind: 'trade-sale', refId: rec.id, name: rec.name, phone: rec.phone, amount: rec.amount, remaining: tradeRemaining(rec), text: msg });
+    if (!saveDB()) { db.waLog.length = logLen; return; }
+    toast('Opening WhatsApp - tap Send to share the bill with the buyer');
+  }
+  function setTradeStatus(kind, id, status) {
+    var rec = findTrade(kind, id);
+    if (!rec) return;
+    var meta = TRADE_META[kind];
+    var next = status === 'received' ? 'received' : 'pending';
+    if (rec.status === next) return;
+    var prevStatus = rec.status, prevUpdated = rec.updatedAt;
+    rec.status = next;
+    rec.updatedAt = new Date().toISOString();
+    if (!saveDB()) { rec.status = prevStatus; rec.updatedAt = prevUpdated; return; }
+    render();
+    toast(meta.label + ' ' + rec.no + ' marked ' + tradeStatusLabel(next));
+  }
+  function openEditTradeModal(kind, id) {
+    var rec = findTrade(kind, id);
+    if (!rec) return;
+    var meta = TRADE_META[kind];
+    var prefix = kind === 'purchase' ? 'etp' : 'ets';
+    var html = modalHead(meta.editTitle, meta.party + ' - ' + (rec.no || ''), meta.icon) +
+      '<form id="tradeEditForm" data-trade-edit-form data-trade-kind="' + kind + '" data-mode="edit" data-id="' + esc(rec.id) + '" autocomplete="off"><div class="form-grid">' +
+        tradeFormInner(kind, 'edit', rec, prefix) +
+      '</div><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button>' +
+      '<button type="submit" class="btn btn-primary">' + icon('check') + ' Update</button></div></form>';
+    openModal(html, { size: 'lg', label: meta.editTitle });
+  }
+  function deleteTrade(kind, id) {
+    var rec = findTrade(kind, id);
+    if (!rec) return;
+    var meta = TRADE_META[kind];
+    confirmDialog({
+      title: 'Delete ' + meta.short + ' Record?', icon: 'trash', danger: true, confirmText: 'Yes, Delete',
+      message: 'Delete <b>' + esc(rec.name || meta.party) + '</b> record <b>' + esc(rec.no || '') + '</b> (' + esc(money(rec.amount)) + ')?<br><br>This record is separate from the main ledger and will be permanently deleted.'
+    }).then(function (ok) {
+      if (!ok) return;
+      var list = tradeList(kind);
+      var idx = list.findIndex(function (x) { return x.id === id; });
+      if (idx === -1) return;
+      var removed = list.splice(idx, 1)[0];
+      if (!saveDB()) { list.splice(idx, 0, removed); return; }
+      render();
+      toast(meta.label + ' record deleted', 'info');
+    });
+  }
+  function tradeReceiptHtml(kind, rec) {
+    var meta = TRADE_META[kind];
+    var received = rec.status === 'received';
+    var device = [rec.company, rec.model].filter(Boolean).join(' ') || '-';
+    var info;
+    if (kind === 'purchase') {
+      info = '<table><tbody>' +
+        '<tr><th style="width:25%">Reference No</th><td style="width:25%">' + esc(rec.no || '') + '</td><th style="width:25%">Date</th><td>' + esc(fmtDate(rec.date)) + '</td></tr>' +
+        '<tr><th>Seller</th><td>' + esc(rec.name || '') + '</td><th>Phone</th><td>' + esc(rec.phone || '-') + '</td></tr>' +
+        '<tr><th>ID Card / CNIC</th><td>' + esc(rec.cnic || '-') + '</td><th>Address</th><td>' + esc(rec.address || '-') + '</td></tr>' +
+        '<tr><th>Mobile</th><td colspan="3">' + esc(device) + '</td></tr>' +
+        '<tr><th>IMEI</th><td colspan="3">' + esc(rec.imei || '-') + '</td></tr>' +
+        '</tbody></table>';
+    } else {
+      info = '<table><tbody>' +
+        '<tr><th style="width:25%">Bill No</th><td style="width:25%">' + esc(rec.no || '') + '</td><th style="width:25%">Date</th><td>' + esc(fmtDate(rec.date)) + '</td></tr>' +
+        '<tr><th>Buyer</th><td>' + esc(rec.name || '') + '</td><th>Phone / WhatsApp</th><td>' + esc(rec.phone || '-') + '</td></tr>' +
+        '<tr><th>Mobile</th><td>' + esc(device) + '</td><th>IMEI</th><td>' + esc(rec.imei || '-') + '</td></tr>' +
+        '</tbody></table>';
+    }
+    var charges = '<table><thead><tr><th>Details</th><th class="r" style="width:30%">Amount</th></tr></thead><tbody>' +
+      '<tr><td>' + esc(meta.label + ' - ' + device) + '</td><td class="r">' + esc(money(rec.amount)) + '</td></tr>' +
+      '</tbody></table>';
+    var totals = '<table class="receipt-totals"><tbody>' +
+      '<tr><td>' + (kind === 'purchase' ? 'Purchase Price' : 'Total Bill') + '</td><td class="r">' + esc(money(rec.amount)) + '</td></tr>' +
+      '<tr><td>Received</td><td class="r">' + esc(money(tradePaid(rec))) + '</td></tr>' +
+      '<tr class="grand"><td>Pending</td><td class="r">' + esc(money(tradeRemaining(rec))) + '</td></tr>' +
+      '</tbody></table>';
+    var statusText = received ? 'RECEIVED - Payment complete' : 'PENDING - Payment is pending';
+    return '<div class="receipt">' + receiptHeaderHtml() +
+      '<div class="receipt-doc">' + esc(meta.docTitle) + '</div>' + info + charges + totals +
+      '<div class="receipt-note"><b>Payment Status:</b> ' + esc(statusText) +
+        (kind === 'purchase' ? '<br><b>Record Type:</b> Mobile Purchase (separate module)' : '') +
+        (rec.notes ? '<br><b>Notes:</b> ' + esc(rec.notes) : '') + '</div>' +
+      '<div class="receipt-foot"><div class="receipt-sign">' + (kind === 'purchase' ? 'Seller Signature' : 'Buyer Signature') + '</div>' +
+        '<div class="receipt-sign">For ' + esc(db.settings.shopName) + '</div></div>' +
+      '<div class="receipt-thanks">Thank you for your business. &mdash; ' + esc(db.settings.shopName) + ' (' + esc(db.settings.ownerName) + ')</div>' +
+      '</div>';
+  }
+  function printTradeReceipt(kind, rec) {
+    var area = $('#printArea');
+    if (!area) return;
+    area.innerHTML = tradeReceiptHtml(kind, rec);
+    setTimeout(function () { window.print(); }, 90);
   }
 
   // ============================================================
@@ -3900,12 +4387,13 @@
               infoRow('Expenses / Paid to Staff', money(t.expense) + ' / ' + money(t.workerPay)) +
               infoRow('Staff / Technician / Payments', db.workers.length + ' Staff / Technician · ' + db.workerPays.length + ' payments') +
               infoRow('Store Keeper / Entries', db.shopkeepers.length + ' keepers · ' + db.shopkeeperPays.length + ' entries') +
+              infoRow('Mobile Purchases / Sales (Separate Module)', db.devicePurchases.length + ' purchases - ' + db.deviceSales.length + ' sales') +
               infoRow('Expense Entries', String(db.expenses.length)) +
               infoRow('iCloud IDs', String(db.icloud.length)) +
               infoRow('Bookings / Customer Numbers', db.bookings.length + ' bookings · ' + customerDirectory('').length + ' customers') +
               infoRow('WhatsApp Messages Log', String(db.waLog.length)) +
               infoRow(ONLINE.enabled && cloud.user ? 'Browser Cache Size' : 'Local Storage Size', dataSizeLabel()) +
-              infoRow('App Version', 'INAM Ledger v' + APP_VERSION) +
+              infoRow('App Version', 'inammobilestudio.pk v' + APP_VERSION) +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -4838,9 +5326,7 @@
   }
   function keeperStatusText(k, bal) {
     var s = keeperSummary(k);
-    var t = 'Total Payment ' + money(s.total) + ', Received ' + money(s.received) + ', Pending ' + money(s.pending);
-    if (s.advance > 0.004) t += ', Advance ' + money(s.advance);
-    return t;
+    return 'Total Payment ' + money(s.total) + ', Received ' + money(s.received) + ', Pending ' + money(s.pending);
   }
   function sendKeeperWa(id) {
     var k = getKeeper(id);
@@ -4865,6 +5351,7 @@
   function openQuickAdd() {
     var opts = [
       { view: 'sale', cls: 't-sale', icon: 'smartphone', title: 'Mobile Sale / Bill', desc: 'Create a bill for a new mobile sale' },
+      { view: 'trade', cls: 't-purchase', icon: 'arrowUpRight', title: 'Mobile Purchase & Sale', desc: 'Buy or sell a mobile - IMEI, CNIC, bill, and buyer WhatsApp' },
       { view: 'software', cls: 't-software', icon: 'cpu', title: 'Software Accounts', desc: 'FRP, flashing, and unlocking services' },
       { view: 'repair', cls: 't-repair', icon: 'wrench', title: 'Repair Accounts', desc: 'Record mobile repair charges' },
       { view: 'booking', cls: 't-booking', icon: 'calendar', title: 'Customer Booking', desc: 'Book services such as iPhone Bypass (Coming Soon)' },
@@ -4973,7 +5460,7 @@
       var parsed = JSON.parse(text);
       var data = parsed && parsed.data ? parsed.data : parsed;
       if (!data || typeof data !== 'object') throw new Error('invalid');
-      var hasData = Array.isArray(data.sales) || Array.isArray(data.expenses) || Array.isArray(data.workers) || Array.isArray(data.software) || Array.isArray(data.repairs) || Array.isArray(data.icloud) || Array.isArray(data.shopkeepers) || Array.isArray(data.shopkeeperPays) || Array.isArray(data.bookings);
+      var hasData = Array.isArray(data.sales) || Array.isArray(data.expenses) || Array.isArray(data.workers) || Array.isArray(data.software) || Array.isArray(data.repairs) || Array.isArray(data.icloud) || Array.isArray(data.shopkeepers) || Array.isArray(data.shopkeeperPays) || Array.isArray(data.bookings) || Array.isArray(data.devicePurchases) || Array.isArray(data.deviceSales);
       if (!hasData) throw new Error('invalid');
       return confirmDialog({
         title: 'Restore Backup?', icon: 'upload', confirmText: 'Yes, Restore',
@@ -4999,7 +5486,7 @@
   }
 
   function exportCsv() {
-    var rows = [['Type', 'Bill No', 'Date', 'Customer / Naam', 'Phone', 'Company', 'Model', 'Detail', 'Amount', 'Paid', 'Outstanding', 'Status', 'Worker', 'Notes']];
+    var rows = [['Type', 'Bill No', 'Date', 'Customer', 'Phone', 'Company', 'Model', 'Detail', 'Amount', 'Paid', 'Outstanding', 'Status', 'Worker', 'Notes']];
     sortTxDesc(allTx()).forEach(function (t) {
       rows.push([TYPES[t.type].label, t.no || '', t.date || '', t.customer || '', t.phone || '', t.company || '', t.model || '', txDetailLabel(t),
         t.amount, t.paid, txRemaining(t), STATUS_LABELS[txStatus(t)], workerNameOf(t.workerId, t.workerName), t.notes || '']);
@@ -5024,6 +5511,14 @@
     });
     db.bookings.slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); }).forEach(function (b) {
       rows.push(['Booking', b.no || '', b.date || '', b.name || '', b.phone || '', '', b.model || '', b.service || '', '', '', '', bookingStatusMeta(b.status).label, '', (b.readyDate ? 'Ready: ' + b.readyDate + ' | ' : '') + (b.notes || '')]);
+    });
+    db.devicePurchases.slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); }).forEach(function (r) {
+      var det = 'IMEI: ' + (r.imei || '') + ' | ID Card / CNIC: ' + (r.cnic || '') + ' | Address: ' + (r.address || '');
+      rows.push(['Mobile Purchase', r.no || '', r.date || '', r.name || '', r.phone || '', r.company || '', r.model || '', det, r.amount, tradePaid(r), tradeRemaining(r), tradeStatusLabel(r.status), '', r.notes || '']);
+    });
+    db.deviceSales.slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); }).forEach(function (r) {
+      var det = 'IMEI: ' + (r.imei || '');
+      rows.push(['Mobile Sale (Purchase & Sale)', r.no || '', r.date || '', r.name || '', r.phone || '', r.company || '', r.model || '', det, r.amount, tradePaid(r), tradeRemaining(r), tradeStatusLabel(r.status), '', r.notes || '']);
     });
     var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
     downloadBlob('inammobilestudio.pk-hisab-' + todayISO() + '.csv', csv, 'text/csv;charset=utf-8;');
@@ -5207,7 +5702,7 @@
   function clearAllData() {
     confirmDialog({
       title: 'Clear All Data?', icon: 'trash', danger: true, confirmText: 'Yes, Delete All',
-      message: 'This will permanently delete <b>all entries, bookings, expenses, staff payments, store keeper records, iCloud IDs, WhatsApp log, and settings</b>.<br><br>Have you <b>downloaded a backup</b> first? If not, please cancel and take a backup.'
+      message: 'This will permanently delete <b>all entries, mobile purchase &amp; sale records, bookings, expenses, staff payments, store keeper records, iCloud IDs, WhatsApp log, and settings</b>.<br><br>Have you <b>downloaded a backup</b> first? If not, please cancel and take a backup.'
     }).then(function (ok) {
       if (!ok) return;
       db = defaultDB();
@@ -5229,6 +5724,7 @@
     dashboard: renderDashboard,
     total: renderTotalView,
     sale: function () { return renderTxView('sale'); },
+    trade: renderTradeView,
     software: function () { return renderTxView('software'); },
     repair: function () { return renderTxView('repair'); },
     booking: renderBookingView,
@@ -5307,6 +5803,10 @@
     } else if (view === 'sale' || view === 'software' || view === 'repair') {
       var el = $('#txListArea');
       if (el) el.innerHTML = txListAreaHtml(view);
+    } else if (view === 'tradePurchase' || view === 'tradeSale') {
+      var tk = view === 'tradePurchase' ? 'purchase' : 'sale';
+      var tla = $('#' + TRADE_META[tk].listId);
+      if (tla) tla.innerHTML = tradeListAreaHtml(tk);
     } else if (view === 'udhar') {
       var u = $('#udharListArea');
       if (u) u.innerHTML = udharListAreaHtml();
@@ -5347,7 +5847,7 @@
     }
     if (focusForm) {
       setTimeout(function () {
-        var f = document.getElementById(view === 'expense' ? 'expenseForm' : view === 'icloud' ? 'icloudForm' : view === 'shopkeeper' ? 'shopkeeperForm' : view === 'booking' ? 'bookingForm' : 'txform-' + view);
+        var f = document.getElementById(view === 'expense' ? 'expenseForm' : view === 'icloud' ? 'icloudForm' : view === 'shopkeeper' ? 'shopkeeperForm' : view === 'booking' ? 'bookingForm' : view === 'trade' ? 'tradeform-purchase' : 'txform-' + view);
         if (f) {
           try { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
           var first = f.querySelector('input:not([type=hidden]), select');
@@ -5430,6 +5930,11 @@
     'booking-ready': function (el) { markBookingReady(el.dataset.id); },
     'edit-booking': function (el) { openEditBookingModal(el.dataset.id); },
     'delete-booking': function (el) { deleteBooking(el.dataset.id); },
+    'trade-received': function (el) { setTradeStatus(el.dataset.kind, el.dataset.id, 'received'); },
+    'trade-wa': function (el) { sendTradeSaleWa(el.dataset.id); },
+    'print-trade': function (el) { var rec = findTrade(el.dataset.kind, el.dataset.id); if (rec) printTradeReceipt(el.dataset.kind, rec); },
+    'edit-trade': function (el) { openEditTradeModal(el.dataset.kind, el.dataset.id); },
+    'delete-trade': function (el) { deleteTrade(el.dataset.kind, el.dataset.id); },
     'contact-wa': function (el) { sendCustomerContact(el.dataset.key); },
     'contact-copy': function (el) { copyCustomerContact(el.dataset.key); },
     'toggle-icloud-pass': function (el) {
@@ -5522,6 +6027,7 @@
     if (!form || !form.matches) return;
     if (form.matches('[data-auth-form]')) { e.preventDefault(); handleAuthSubmit(form); }
     else if (form.matches('[data-tx-form]')) { e.preventDefault(); handleTxSubmit(form); }
+    else if (form.matches('[data-trade-form], [data-trade-edit-form]')) { e.preventDefault(); handleTradeSubmit(form); }
     else if (form.id === 'expenseForm' || form.matches('[data-expense-edit-form]')) { e.preventDefault(); handleExpenseSubmit(form); }
     else if (form.id === 'workerForm') { e.preventDefault(); handleWorkerSubmit(form); }
     else if (form.matches('[data-worker-edit-form]')) { e.preventDefault(); handleWorkerEditSubmit(form); }
