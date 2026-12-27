@@ -140,6 +140,12 @@
     { v: 'received', l: 'Received' }
   ];
   const TRADE_STATUS_LABELS = { pending: 'Pending', received: 'Received' };
+  const SHOP_CONTACT = {
+    phone: '0305-9906729',
+    email: 'inammobilestudio@gmail.com',
+    facebook: 'https://www.facebook.com/profile.php?id=61596505630258',
+    instagram: 'https://www.instagram.com/inammobilestudio'
+  };
   const TRADE_META = {
     purchase: {
       coll: 'devicePurchases', counter: 'purchase', prefix: 'PUR', label: 'Mobile Purchase', short: 'Purchase',
@@ -201,6 +207,15 @@
     var p = iso.split('-').map(Number);
     var d = new Date(p[0], p[1] - 1, p[2]);
     return DAYS[d.getDay()] + ', ' + pad2(p[2]) + ' ' + MONTHS[p[1] - 1] + ' ' + p[0];
+  }
+  function fmtTime(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return '';
+    var h = d.getHours();
+    var ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (!h) h = 12;
+    return pad2(h) + ':' + pad2(d.getMinutes()) + ' ' + ap;
   }
   function money(n) {
     var v = round2(n);
@@ -462,7 +477,7 @@
     accessState.error = '';
     accessState.promise = null;
   }
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '1.4.0';
 
   function stableStr(v) {
     if (v === null || typeof v !== 'object') return JSON.stringify(v);
@@ -3230,6 +3245,7 @@
   function tradeSaleWaText(s) {
     var shop = db.settings.shopName || 'inammobilestudio.pk';
     var owner = db.settings.ownerName || '';
+    var contactPhone = String(db.settings.phone || '').trim() || SHOP_CONTACT.phone;
     var device = [s.company, s.model].filter(Boolean).join(' ') || 'Mobile Phone';
     var statusLine = s.status === 'received' ? 'Received (full payment received)' : ('Pending (' + money(s.amount) + ' pending)');
     return [
@@ -3237,13 +3253,20 @@
       '',
       'Bill No: ' + (s.no || '-'),
       'Date: ' + fmtDate(s.date),
+      'Time: ' + fmtTime(s.createdAt),
       'Device: ' + device,
       'IMEI: ' + (s.imei || '-'),
       'Total: ' + money(s.amount),
       'Status: ' + statusLine,
       '',
-      'For any questions, reply to this message on WhatsApp.',
-      '- ' + shop + (owner ? ' (' + owner + ')' : '')
+      'For any questions, contact us:',
+      'Phone / WhatsApp: ' + contactPhone,
+      'Email: ' + SHOP_CONTACT.email,
+      'Facebook: ' + SHOP_CONTACT.facebook,
+      'Instagram: ' + SHOP_CONTACT.instagram,
+      '',
+      'Best regards,',
+      shop + (owner ? ' (' + owner + ')' : '')
     ].join('\n');
   }
   function handleTradeSubmit(form) {
