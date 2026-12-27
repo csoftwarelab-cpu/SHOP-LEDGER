@@ -346,6 +346,8 @@ input[type="file"].input { padding: 8px; }
 .seg input:checked + span { background: linear-gradient(135deg, rgba(99, 102, 241, 0.45), rgba(139, 92, 246, 0.4)); color: #0e7490; box-shadow: inset 0 0 0 1px rgba(165, 180, 252, 0.4); }
 .seg input[value="cash"]:checked + span { background: linear-gradient(135deg, rgba(52, 211, 153, 0.34), rgba(16, 185, 129, 0.26)); color: #047857; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45); }
 .seg input[value="udhar"]:checked + span { background: linear-gradient(135deg, rgba(251, 191, 36, 0.32), rgba(245, 158, 11, 0.24)); color: #92400e; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45); }
+.seg input[value="received"]:checked + span { background: linear-gradient(135deg, rgba(52, 211, 153, 0.34), rgba(16, 185, 129, 0.26)); color: #047857; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45); }
+.seg input[value="pending"]:checked + span { background: linear-gradient(135deg, rgba(251, 191, 36, 0.32), rgba(245, 158, 11, 0.24)); color: #92400e; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45); }
 .seg input:focus-visible + span { outline: 2px solid #0284c7; outline-offset: 2px; }
 
 .form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
@@ -392,6 +394,8 @@ input[type="file"].input { padding: 8px; }
 .entry-ico.t-shopkeeper { background: linear-gradient(135deg, rgba(52, 211, 153, 0.28), rgba(13, 148, 136, 0.16)); color: #047857; }
 .entry-ico.t-icloud { background: linear-gradient(135deg, rgba(96, 165, 250, 0.28), rgba(37, 99, 235, 0.16)); color: #1d4ed8; }
 .entry-ico.t-booking { background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(99, 102, 241, 0.2)); color: #0369a1; }
+.entry-ico.t-purchase { background: linear-gradient(135deg, rgba(52, 211, 153, 0.28), rgba(16, 185, 129, 0.16)); color: #047857; }
+.entry-ico.t-tradesale { background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(245, 158, 11, 0.16)); color: #b45309; }
 .contact-entry .entry-actions { align-items: center; }
 .entry-main { min-width: 0; }
 .entry-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-weight: 800; font-size: 0.98rem; }
@@ -610,6 +614,12 @@ input[type="file"].input { padding: 8px; }
 .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(241, 245, 252, 0.88); border: 1px solid var(--line-soft); font-size: 0.85rem; }
 .info-row span { color: var(--muted); }
 .info-row strong { font-weight: 800; font-variant-numeric: tabular-nums; }
+.trade-note {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid rgba(8, 145, 178, 0.22); background: rgba(8, 145, 178, 0.07);
+  color: #0e4f63; font-size: 0.86rem; line-height: 1.55; margin-top: 14px;
+}
+.trade-note svg { width: 17px; height: 17px; flex: none; margin-top: 2px; color: #0891b2; }
 .note-box {
   margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 0.82rem; line-height: 1.55;
   background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
