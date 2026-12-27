@@ -1,10 +1,12 @@
 # GitHub Pages — Website Live & Update Guide
 
-**Live website:** https://csoftwarelab-cpu.github.io/SHOP-LEDGER/
+**Live website:** https://inammobilestudio.vercel.app/  *(Free · HTTPS · auto-deploy from GitHub)*
+**Mirror:** https://csoftwarelab-cpu.github.io/SHOP-LEDGER/
 
 - GitHub account: `csoftwarelab-cpu`
 - Repository: `https://github.com/csoftwarelab-cpu/SHOP-LEDGER` (Public, branch `main`)
-- Hosting: GitHub Pages → Deploy from a branch → `main` / `(root)`
+- Vercel: project `inammobilestudio` (Hobby/Free), GitHub App installed for `SHOP-LEDGER` — har push par auto-deploy
+- GitHub Pages: Deploy from a branch → `main` / `(root)`
 - HTTPS: On (default `github.io` domain)
 - Last updated: 27 Dec 2026
 

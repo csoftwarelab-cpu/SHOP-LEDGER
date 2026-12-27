@@ -2,7 +2,9 @@
 
 **Status (27 Dec 2026):** `inammobilestudio.pk` PKNIC me **registered nahi hai** (available). Website ka naam/brand pehle se **`inammobilestudio.pk`** rakha gaya hai; domain register + DNS hone par link bhi yahi ho jayega.
 
-Abhi chal raha link: **https://csoftwarelab-cpu.github.io/SHOP-LEDGER/**
+Abhi chal rahe free links:
+- **https://inammobilestudio.vercel.app/** (main free link, auto-update)
+- **https://csoftwarelab-cpu.github.io/SHOP-LEDGER/** (mirror)
 
 ---
 
@@ -67,4 +69,4 @@ Aap ke batane par main ye kar dunga:
 ## Abhi kya chal raha hai
 - **Brand name:** `inammobilestudio.pk` (title, header, login card, footer, app install icon name — sab me sirf yahi naam).
 - **Live URL:** https://csoftwarelab-cpu.github.io/SHOP-LEDGER/
-- **Custom domain:** abhi remove kiya hua hai (DNS ready hone par dobara add hoga), taake purana link band na ho.
+- **Abhi:** free link **`https://inammobilestudio.vercel.app/`** live hai (brand sirf `inammobilestudio.pk`), aur custom domain abhi remove kiya hua hai taake free link band na ho.
