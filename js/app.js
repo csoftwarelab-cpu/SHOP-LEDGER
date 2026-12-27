@@ -259,7 +259,7 @@
     return {
       version: 1,
       settings: {
-        shopName: 'inammobilestudio.pk', ownerName: 'Store Owner', phone: '', address: '',
+        shopName: 'inammobilestudio.pk', ownerName: 'Inam ur Rehman', phone: '', address: '',
         waReminder: WA_DEFAULTS.waReminder, waPaid: WA_DEFAULTS.waPaid, waKeeper: WA_DEFAULTS.waKeeper, waAutoPaid: true
       },
       counters: { sale: 1000, software: 1000, repair: 1000, booking: 1000, purchase: 1000, tradeSale: 1000 },
@@ -275,7 +275,9 @@
       var sn = String(p.settings.shopName || base.settings.shopName).trim();
       if (!sn || /^(inam\s*mobile\s*studio|shop\s*ledger|inammobilestudio\.pk)$/i.test(sn)) sn = 'inammobilestudio.pk';
       out.settings.shopName = sn;
-      out.settings.ownerName = String(p.settings.ownerName || base.settings.ownerName);
+      var on = String(p.settings.ownerName || '').trim();
+      if (!on || /^store owner$/i.test(on)) on = base.settings.ownerName;
+      out.settings.ownerName = on;
       out.settings.phone = String(p.settings.phone || '');
       out.settings.address = String(p.settings.address || '');
       out.settings.waReminder = String(p.settings.waReminder || base.settings.waReminder);
@@ -477,7 +479,7 @@
     accessState.error = '';
     accessState.promise = null;
   }
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.5.0';
 
   function stableStr(v) {
     if (v === null || typeof v !== 'object') return JSON.stringify(v);
