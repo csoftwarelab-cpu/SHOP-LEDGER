@@ -1,13 +1,13 @@
 /* inammobilestudio.pk — Service Worker (offline support) */
-const CACHE = 'ims-ledger-v20';
+const CACHE = 'ims-ledger-v21';
 const ASSETS = [
   './',
   './index.html',
-  './css/styles.css?v=20',
-  './js/online-config.js?v=20',
-  './js/app.js?v=20',
+  './css/styles.css?v=21',
+  './js/online-config.js?v=21',
+  './js/app.js?v=21',
   './js/vendor/supabase.min.js',
-  './manifest.webmanifest?v=20',
+  './manifest.webmanifest?v=21',
   './assets/wallpaper.svg',
   './assets/logo.svg',
   './assets/icon-192.png',
