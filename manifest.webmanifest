@@ -1,7 +1,7 @@
 {
   "name": "inammobilestudio.pk",
   "short_name": "inammobilestudio.pk",
-  "description": "Total Hisab, Mobile Sale, Software, Repairing, Booking, Udhar, Kharcha, Shop ka Larka, Shop Keeper aur iCloud ID ka hisab ek jagah. Online login + cloud sync, aur offline bhi.",
+  "description": "Professional mobile shop ledger: Overview, Sales, Software, Repairs, Bookings, Credit, Expenses, Staff, Store Keeper and iCloud ID records. Secure sign-in with cloud sync and offline access.",
   "id": "./index.html",
   "start_url": "./index.html#dashboard",
   "scope": "./",
@@ -18,9 +18,9 @@
     { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Total Hisab", "short_name": "Total", "url": "./index.html#total", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Naya Bill (Mobile Sale)", "short_name": "Naya Bill", "url": "./index.html#sale", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Udhar / Baqaya", "short_name": "Udhar", "url": "./index.html#udhar", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Overview", "short_name": "Overview", "url": "./index.html#total", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "New Bill (Sale)", "short_name": "New Bill", "url": "./index.html#sale", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Outstanding / Credit", "short_name": "Credit", "url": "./index.html#udhar", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "Repairing", "short_name": "Repair", "url": "./index.html#repair", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
   ]
 }

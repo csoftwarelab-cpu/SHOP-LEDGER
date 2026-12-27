@@ -1,13 +1,13 @@
 /* inammobilestudio.pk — Service Worker (offline support) */
-const CACHE = 'ims-ledger-v17';
+const CACHE = 'ims-ledger-v18';
 const ASSETS = [
   './',
   './index.html',
-  './css/styles.css?v=17',
-  './js/online-config.js?v=17',
-  './js/app.js?v=17',
+  './css/styles.css?v=18',
+  './js/online-config.js?v=18',
+  './js/app.js?v=18',
   './js/vendor/supabase.min.js',
-  './manifest.webmanifest?v=17',
+  './manifest.webmanifest?v=18',
   './assets/wallpaper.svg',
   './assets/logo.svg',
   './assets/icon-192.png',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App code (JS / CSS): network first taake naye updates foran milein; offline par cache se chale
+  // App code (JS / CSS): network first so new updates arrive immediately; falls back to cache when offline
   if (/\.(?:js|css)$/i.test(url.pathname)) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })

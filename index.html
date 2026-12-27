@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>inammobilestudio.pk</title>
-  <meta name="description" content="inammobilestudio.pk — Total Hisab, Mobile Sale, Software, Repairing, Booking, Udhar, Kharcha, Shop ka Larka, Shop Keeper aur iCloud ID ka hisab ek jagah. Login ke saath cloud sync.">
+  <meta name="description" content="inammobilestudio.pk — Professional mobile shop management: Sales, Software, Repairs, Bookings, Credit, Expenses, Staff, Store Keeper and iCloud ID records with secure cloud sync.">
   <meta name="author" content="inammobilestudio.pk">
   <meta name="application-name" content="inammobilestudio.pk">
   <meta name="theme-color" content="#f4f7fb">
@@ -17,16 +17,16 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="inammobilestudio.pk">
   <meta property="og:title" content="inammobilestudio.pk">
-  <meta property="og:description" content="Total Hisab, Sale, Software, Repairing, Booking, Udhar, Kharcha, Larka, Keeper aur iCloud ID — sab ek jagah. Login + cloud sync.">
+  <meta property="og:description" content="Complete mobile shop ledger — Overview, Sales, Software, Repairs, Bookings, Credit, Expenses, Staff, Store Keeper and iCloud IDs. Secure sign-in and cloud sync.">
   <meta property="og:url" content="https://csoftwarelab-cpu.github.io/SHOP-LEDGER/">
   <meta property="og:image" content="https://csoftwarelab-cpu.github.io/SHOP-LEDGER/assets/icon-512.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="inammobilestudio.pk">
-  <meta name="twitter:description" content="Total Hisab, Sale, Software, Repairing, Booking, Udhar, Kharcha, Larka, Keeper aur iCloud ID — sab ek jagah.">
-  <link rel="manifest" href="manifest.webmanifest?v=17">
+  <meta name="twitter:description" content="Complete mobile shop ledger — Overview, Sales, Software, Repairs, Bookings, Credit, Expenses, Staff, Store Keeper and iCloud IDs.">
+  <link rel="manifest" href="manifest.webmanifest?v=18">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/styles.css?v=17">
+  <link rel="stylesheet" href="css/styles.css?v=18">
   <noscript>
     <style>
       body.auth-locked .auth-gate { display: none !important; }
@@ -39,8 +39,8 @@
   <div class="wallpaper" aria-hidden="true"></div>
   <div class="wallpaper-overlay" aria-hidden="true"></div>
 
-  <!-- Online mode: Login / Account gate. Pehle se yahan static loading card hai taake
-       JS load hone se pehle koi bhi app data nazar na aaye. Local mode me JS isay hata deta hai. -->
+  <!-- Online mode: Login / Account gate. Static loading card prevents
+       app data from flashing before JavaScript loads. Removed in local mode. -->
   <div id="authGate" class="auth-gate">
     <div class="auth-card card">
       <div class="auth-brand">
@@ -53,11 +53,11 @@
         <div class="auth-badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
         </div>
-        <h2 class="auth-title">App Load Ho Rahi Hai…</h2>
-        <p class="auth-sub">Login aur owner approval check ho raha hai. Internet connection banaye rakhein.</p>
+        <h2 class="auth-title">Loading Application…</h2>
+        <p class="auth-sub">Verifying your account and access. Please keep your internet connection active.</p>
       </div>
     </div>
-    <div class="auth-foot">Aap ka hisab cloud par mehfooz · inammobilestudio.pk</div>
+    <div class="auth-foot">Your records are securely synced to the cloud · inammobilestudio.pk</div>
   </div>
 
   <div class="app-shell">
@@ -76,7 +76,7 @@
           <span class="btn-ico" data-icon="download"></span> Install App
         </button>
         <button type="button" class="btn btn-primary btn-sm" data-action="quick-add">
-          <span class="btn-ico" data-icon="plus"></span> Naya Hisab
+          <span class="btn-ico" data-icon="plus"></span> New Entry
         </button>
       </div>
     </header>
@@ -85,13 +85,13 @@
 
     <main id="main" class="main" tabindex="-1">
       <noscript>
-        <div class="empty-card">Is app ko chalane ke liye JavaScript on karein. (Enable JavaScript in your browser.)</div>
+        <div class="empty-card">Please enable JavaScript in your browser to use this application.</div>
       </noscript>
     </main>
 
     <footer class="footer">
       <span>© <span id="year"></span> <strong id="footShop">inammobilestudio.pk</strong></span>
-      <span class="footer-note" id="footNote">Data aap ke browser me mehfooz save hota hai</span>
+      <span class="footer-note" id="footNote">Your data is securely saved</span>
     </footer>
   </div>
 
@@ -102,7 +102,7 @@
   <!-- Print area (hidden on screen, visible on paper) -->
   <div id="printArea" class="print-area" aria-hidden="true"></div>
 
-  <script src="js/online-config.js?v=17"></script>
-  <script src="js/app.js?v=17" defer></script>
+  <script src="js/online-config.js?v=18"></script>
+  <script src="js/app.js?v=18" defer></script>
 </body>
 </html>
