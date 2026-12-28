@@ -1,13 +1,17 @@
 /* inammobilestudio.pk — Service Worker (offline support) */
-const CACHE = 'ims-ledger-v21';
+const CACHE = 'ims-ledger-v22';
 const ASSETS = [
   './',
   './index.html',
-  './css/styles.css?v=21',
-  './js/online-config.js?v=21',
-  './js/app.js?v=21',
+  './privacy.html',
+  './terms.html',
+  './support.html',
+  './css/styles.css?v=22',
+  './css/legal.css?v=22',
+  './js/online-config.js?v=22',
+  './js/app.js?v=22',
   './js/vendor/supabase.min.js',
-  './manifest.webmanifest?v=21',
+  './manifest.webmanifest?v=22',
   './assets/wallpaper.svg',
   './assets/logo.svg',
   './assets/icon-192.png',
@@ -42,8 +46,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+          // Only the main app shell refreshes the cached index.html fallback.
+          try {
+            if (res && res.ok && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'))) {
+              const copy = res.clone();
+              caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+            }
+          } catch (e) {}
           return res;
         })
         .catch(() => caches.match('./index.html'))
