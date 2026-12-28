@@ -468,7 +468,7 @@
     client: null, user: null, loaded: false, loading: false,
     status: 'off', dirty: false, pushing: false, again: false,
     timer: null, retryTimer: null, lastSyncAt: null,
-    errorNotified: false, seq: 0, saveSeq: 0
+    errorNotified: false, seq: 0, saveSeq: 0, deleting: false
   };
   var auth = { view: 'login', recovery: false, email: '', opts: {}, signingUp: false, userId: '', phase: 'idle', access: null };
   var accessState = { rows: [], loaded: false, loading: false, error: '', promise: null };
@@ -479,7 +479,7 @@
     accessState.error = '';
     accessState.promise = null;
   }
-  const APP_VERSION = '1.5.0';
+  const APP_VERSION = '1.6.0';
 
   function stableStr(v) {
     if (v === null || typeof v !== 'object') return JSON.stringify(v);
@@ -529,7 +529,7 @@
     if (code === 'user_already_exists' || /already registered|already been registered/.test(m)) return 'This email is already registered — please log in directly.';
     if (/password should be at least|password.*at least 6|weak_password/.test(m + ' ' + code)) return 'Password must be at least 6 characters.';
     if (/rate limit|too many|over_email_send_rate_limit|over_request_rate_limit/.test(m + ' ' + code)) return 'Too many attempts — please try again later.';
-    if (/unable to validate email|invalid email|email_address_invalid/.test(m + ' ' + code)) return 'Enter a valid email (such as aap@example.com).';
+    if (/unable to validate email|invalid email|email_address_invalid/.test(m + ' ' + code)) return 'Enter a valid email (such as you@example.com).';
     if (/auth session missing|session.*not found|session_not_found/.test(m + ' ' + code)) return 'Session expired — please log in again.';
     if (/redirect.*not allowed|invalid redirect/.test(m)) return 'Redirect URL is not allowed in Supabase — add your website URL under Authentication → URL Configuration.';
     if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|err_name_not_resolved|timeout/.test(m)) return 'Check your internet connection — unable to connect to the server.';
@@ -592,7 +592,7 @@
 
   // ---------- Cloud save (debounced upsert) ----------
   function queueCloudSave() {
-    if (!ONLINE.enabled || !cloud.user || !cloud.loaded) return;
+    if (!ONLINE.enabled || !cloud.user || !cloud.loaded || cloud.deleting) return;
     cloud.dirty = true;
     cloud.saveSeq++;
     // Safety marker: if the tab is closed or the internet drops, these local changes will be sent to the cloud on the next sign-in
@@ -602,7 +602,7 @@
     cloud.timer = setTimeout(function () { cloud.timer = null; pushCloud(); }, MAX_PUSH_WAIT);
   }
   function pushCloud() {
-    if (!ONLINE.enabled || !cloud.user || !cloud.loaded) return;
+    if (!ONLINE.enabled || !cloud.user || !cloud.loaded || cloud.deleting) return;
     if (!cloud.client) { setCloudStatus('error'); return; }
     if (cloud.pushing) { cloud.again = true; return; }
     clearTimeout(cloud.timer); cloud.timer = null;
@@ -721,7 +721,8 @@
       '<div class="auth-brand"><img src="assets/logo.svg" alt="" class="auth-logo" width="54" height="54">' +
       '<div class="auth-brand-text"><div class="auth-shop">inammobilestudio.pk</div></div></div>' +
       inner + '</div>' +
-      '<div class="auth-foot">' + icon('shield') + ' Your ledger is securely saved in the cloud · inammobilestudio.pk</div>';
+      '<div class="auth-foot">' + icon('shield') + ' Your ledger is securely saved in the cloud · inammobilestudio.pk' +
+      '<span class="auth-foot-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a><a href="terms.html" target="_blank" rel="noopener">Terms of Use</a><a href="support.html" target="_blank" rel="noopener">Support</a></span></div>';
   }
   function authMsgHtml() {
     return '<div class="auth-msg" data-auth-msg role="alert" hidden></div>';
@@ -737,7 +738,7 @@
       return authShellHtml('<h2 class="auth-title">Log In</h2>' +
         '<p class="auth-sub">Log in with your approved email and password. Each user (owner / staff) has their own separate ledger.</p>' +
         '<form class="auth-form" data-auth-form="login" novalidate>' +
-          authField('auth-email', 'Email', 'email', 'email', 'username', 'aap@example.com', ' inputmode="email" autocapitalize="none" spellcheck="false"') +
+          authField('auth-email', 'Email', 'email', 'email', 'username', 'you@example.com', ' inputmode="email" autocapitalize="none" spellcheck="false"') +
           authField('auth-pass', 'Password', 'password', 'password', 'current-password', 'Enter password') +
           authMsgHtml() +
           '<button type="submit" class="btn btn-primary btn-block auth-submit">' + icon('lock') + ' Log In</button>' +
@@ -754,8 +755,8 @@
         '<form class="auth-form" data-auth-form="signup" novalidate>' +
           authField('auth-su-name', 'Full Name', 'text', 'name', 'name', 'E.g., Ali Raza', ' maxlength="80" autocapitalize="words"') +
           authField('auth-su-phone', 'Phone Number (optional)', 'tel', 'phone', 'tel', '03xx-xxxxxxx', ' inputmode="tel" maxlength="30"', true) +
-          authField('auth-su-email', 'Email', 'email', 'email', 'email', 'aap@example.com', ' inputmode="email" autocapitalize="none" spellcheck="false"') +
-          authField('auth-su-pass', 'Password', 'password', 'password', 'new-password', 'Kam az kam 6 characters', ' minlength="6"') +
+          authField('auth-su-email', 'Email', 'email', 'email', 'email', 'you@example.com', ' inputmode="email" autocapitalize="none" spellcheck="false"') +
+          authField('auth-su-pass', 'Password', 'password', 'password', 'new-password', 'At least 6 characters', ' minlength="6"') +
           authMsgHtml() +
           '<button type="submit" class="btn btn-primary btn-block auth-submit">' + icon('users') + ' Send Request</button>' +
         '</form>' +
@@ -790,7 +791,7 @@
       return authShellHtml('<h2 class="auth-title">Reset Password</h2>' +
         '<p class="auth-sub">Enter your email — we will send you a link to reset your password.</p>' +
         '<form class="auth-form" data-auth-form="forgot" novalidate>' +
-          authField('auth-fg-email', 'Email', 'email', 'email', 'username', 'aap@example.com', ' inputmode="email" autocapitalize="none" spellcheck="false"') +
+          authField('auth-fg-email', 'Email', 'email', 'email', 'username', 'you@example.com', ' inputmode="email" autocapitalize="none" spellcheck="false"') +
           authMsgHtml() +
           '<button type="submit" class="btn btn-primary btn-block auth-submit">' + icon('upload') + ' Send Reset Link</button>' +
         '</form>' +
@@ -812,7 +813,7 @@
       return authShellHtml('<h2 class="auth-title">Set a New Password</h2>' +
         '<p class="auth-sub">' + (opts.email ? esc(opts.email) + ' for ' : '') + 'enter your new password (at least 6 characters).</p>' +
         '<form class="auth-form" data-auth-form="newpass" novalidate>' +
-          authField('auth-np-pass', 'New Password', 'password', 'password', 'new-password', 'Kam az kam 6 characters') +
+          authField('auth-np-pass', 'New Password', 'password', 'password', 'new-password', 'At least 6 characters') +
           authField('auth-np-pass2', 'Confirm New Password', 'password', 'password2', 'new-password', 'Re-enter the same password') +
           authMsgHtml() +
           '<button type="submit" class="btn btn-primary btn-block auth-submit">' + icon('check') + ' Save Password</button>' +
@@ -952,7 +953,7 @@
     if (kind === 'login') {
       var email = authFormVal(form, 'email').trim().toLowerCase();
       var pass = authFormVal(form, 'password');
-      if (!EMAIL_RE.test(email)) { fieldErr('Enter a valid email (such as aap@example.com)'); return; }
+      if (!EMAIL_RE.test(email)) { fieldErr('Enter a valid email (such as you@example.com)'); return; }
       if (!pass) { fieldErr('Enter password'); return; }
       setAuthMsg(form, ''); setAuthBusy(form, true);
       cloud.client.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
@@ -976,7 +977,7 @@
       var suEmail = authFormVal(form, 'email').trim().toLowerCase();
       var suPass = authFormVal(form, 'password');
       if (suName.length < 2) { fieldErr('Enter your full name'); return; }
-      if (!EMAIL_RE.test(suEmail)) { fieldErr('Enter a valid email (such as aap@example.com)'); return; }
+      if (!EMAIL_RE.test(suEmail)) { fieldErr('Enter a valid email (such as you@example.com)'); return; }
       if (suPass.length < 6) { fieldErr('Password must be at least 6 characters'); return; }
       setAuthMsg(form, ''); setAuthBusy(form, true);
       auth.signingUp = true;
@@ -1019,7 +1020,7 @@
     }
     if (kind === 'forgot') {
       var fgEmail = authFormVal(form, 'email').trim().toLowerCase();
-      if (!EMAIL_RE.test(fgEmail)) { fieldErr('Enter a valid email (such as aap@example.com)'); return; }
+      if (!EMAIL_RE.test(fgEmail)) { fieldErr('Enter a valid email (such as you@example.com)'); return; }
       setAuthMsg(form, ''); setAuthBusy(form, true);
       cloud.client.auth.resetPasswordForEmail(fgEmail, { redirectTo: siteUrl() }).then(function (res) {
         if (res.error) throw res.error;
@@ -1093,6 +1094,7 @@
     cloud.timer = null; cloud.retryTimer = null;
     cloud.user = null; cloud.loaded = false; cloud.loading = false;
     cloud.dirty = false; cloud.pushing = false; cloud.again = false;
+    cloud.deleting = false;
     cloud.status = 'off'; cloud.errorNotified = false;
     clearDeviceCache();
     closeModal();
@@ -1157,6 +1159,7 @@
     }
     if (event === 'SIGNED_OUT') {
       if (auth.recovery) return;
+      if (!cloud.user && auth.view === 'login') return; // already handled locally
       handleSignedOut();
       return;
     }
@@ -2473,7 +2476,7 @@
       sumRow('#icloud', 't-icloud', 'cloud', 'iCloud ID', String(db.icloud.length), 'saved IDs');
 
     return '<section class="view">' +
-      viewHead('TOTAL HISAB', 'Total of All — At a Glance',
+      viewHead('TOTAL LEDGER', 'Total of All - At a Glance',
         'Mobile Sale, Software, Repair, Booking, Credit, Expenses, Staff / Technician, and Store Keeper - everything in one place. All entries are listed below.',
         '<button type="button" class="btn btn-ghost btn-sm" data-action="print-report">' + icon('printer') + ' Report Print</button>' +
         '<button type="button" class="btn btn-primary btn-sm" data-action="quick-add">' + icon('plus') + ' New Entry</button>') +
@@ -4356,9 +4359,116 @@
       '<div class="cloud-actions">' +
         '<button type="button" class="btn btn-primary btn-sm" data-action="sync-now">' + icon('refresh') + ' Sync Now</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="logout">' + icon('lock') + ' Log Out</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-action="delete-account">' + icon('trash') + ' Delete Account</button>' +
       '</div>' +
       '<p class="cloud-hint">' + icon('info') + '<span><b>Sync Now:</b> first sends unsaved changes to the cloud; once everything is synced, new data from the cloud (changes from other devices) brings it here.</span></p>' +
+      '<div class="cloud-legal">' +
+        '<a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' +
+        '<a href="terms.html" target="_blank" rel="noopener">Terms of Use</a>' +
+        '<a href="support.html" target="_blank" rel="noopener">Support &amp; Account Deletion</a>' +
+      '</div>' +
     '</div>';
+  }
+  function isMissingDeleteRpc(err) {
+    var m = String((err && (err.message || err.error_description || err.error)) || err || '') + ' ' + String((err && (err.code || err.error_code)) || '');
+    return /pgrst202|pgrst203|could not find the function|function .*delete_my_account.*does not exist|delete_my_account.*schema cache/i.test(m);
+  }
+  function deleteAccountModalHtml(email) {
+    return modalHead('Delete Account?', 'This permanently deletes your login account and cloud ledger.', 'alert') +
+      '<ul class="del-list">' +
+        '<li>All ledger records saved in the cloud (sales, purchases, repairs, bookings, expenses, staff, store keepers, iCloud IDs and WhatsApp log) will be deleted.</li>' +
+        '<li>Your login account and access request history will be deleted.</li>' +
+        '<li>Data cached on this device will be cleared and you will be logged out.</li>' +
+      '</ul>' +
+      '<p class="del-note"><b>This cannot be undone.</b> To keep a copy of your records, cancel and download a backup first from Data Backup &rarr; Download Backup.</p>' +
+      '<form data-delete-account-form novalidate>' +
+        '<div class="field"><label for="del-email">Account Email</label><input id="del-email" class="input" type="email" value="' + esc(email) + '" readonly></div>' +
+        '<div class="field"><label for="del-pass">Current Password</label><input id="del-pass" class="input" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required></div>' +
+        '<div class="field"><label for="del-confirm">Type DELETE to confirm</label><input id="del-confirm" class="input" type="text" name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" required></div>' +
+        '<div class="auth-msg err" data-del-msg role="alert" hidden></div>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button>' +
+          '<button type="submit" class="btn btn-danger">' + icon('trash') + ' Delete Account Permanently</button>' +
+        '</div>' +
+      '</form>';
+  }
+  function handleDeleteAccountSubmit(form) {
+    if (!ONLINE.enabled || !cloud.client || !cloud.user) return;
+    var msgBox = form.querySelector('[data-del-msg]');
+    function showErr(m) {
+      if (!msgBox) return;
+      msgBox.hidden = false; msgBox.className = 'auth-msg err';
+      msgBox.innerHTML = icon('alert') + '<span>' + esc(m) + '</span>';
+    }
+    var passEl = form.querySelector('[name="password"]');
+    var confEl = form.querySelector('[name="confirm"]');
+    var pass = passEl ? String(passEl.value || '') : '';
+    var confirmed = confEl ? String(confEl.value || '').trim() : '';
+    if (!pass) { showErr('Enter your current password.'); if (passEl) { try { passEl.focus(); } catch (e) {} } return; }
+    if (confirmed !== 'DELETE') { showErr('Type DELETE (in capital letters) to confirm.'); if (confEl) { try { confEl.focus(); } catch (e) {} } return; }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { showErr('You need an internet connection to delete your account.'); return; }
+    var email = cloud.user.email || '';
+    var userId = cloud.user.id;
+    function setBusy(b) {
+      $$('input, button', form).forEach(function (el) { el.disabled = !!b; });
+      form.setAttribute('aria-busy', b ? 'true' : 'false');
+    }
+    if (msgBox) msgBox.hidden = true;
+    setBusy(true);
+    // Stop any pending cloud save so deleted data cannot be re-uploaded.
+    cloud.deleting = true;
+    cloud.dirty = false;
+    clearTimeout(cloud.timer); clearTimeout(cloud.retryTimer);
+    cloud.timer = null; cloud.retryTimer = null;
+    function whenIdle(tries) {
+      if (!cloud.pushing || tries <= 0) return Promise.resolve();
+      return new Promise(function (resolve) { setTimeout(resolve, 120); }).then(function () { return whenIdle(tries - 1); });
+    }
+    // 1) Re-verify the current password, then 2) delete the account and cloud ledger through the secure database function.
+    cloud.client.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+      if (res && res.error) throw res.error;
+      return whenIdle(25);
+    }).then(function () {
+      return cloud.client.rpc('delete_my_account');
+    }).then(function (res) {
+      if (res && res.error) throw res.error;
+      cloud.deleting = false;
+      cloud.seq++;
+      cloud.saveSeq++;
+      try { pendingSet(''); } catch (e) {}
+      signOutNow();
+      toast('Your account and cloud ledger data have been permanently deleted.');
+    }).catch(function (err) {
+      if (!document.body.contains(form)) { cloud.deleting = false; return; }
+      if (isMissingDeleteRpc(err)) {
+        // The account-deletion SQL function is not installed yet: delete the cloud ledger
+        // (allowed by row-level security) and prepare an email request for the login account.
+        cloud.client.from('ledgers').delete().eq('id', userId).then(function (dres) {
+          if (dres && dres.error) throw dres.error;
+          var body = 'Please delete my inammobilestudio.pk account and all associated data.\n\nAccount email: ' + email + '\nUser ID: ' + userId + '\n\nI understand this is permanent.';
+          var mailto = 'mailto:inammobilestudio@gmail.com?subject=' + encodeURIComponent('Account Deletion Request') + '&body=' + encodeURIComponent(body);
+          cloud.deleting = false;
+          cloud.seq++; cloud.saveSeq++;
+          try { pendingSet(''); } catch (e) {}
+          signOutNow();
+          openModal(
+            modalHead('One More Step', '', 'alert') +
+            '<p style="margin:0 0 10px;color:var(--muted);font-size:.9rem;line-height:1.65">Your <b>cloud ledger data has been deleted</b>. To finish deleting your login account, send the prepared email request from <b>' + esc(email) + '</b> to <b>inammobilestudio@gmail.com</b>. We complete email requests within 7 days.</p>' +
+            '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Close</button>' +
+            '<a class="btn btn-primary" href="' + esc(mailto) + '">Open Email App</a></div>',
+            { label: 'Account Deletion Request' }
+          );
+        }).catch(function (derr) {
+          cloud.deleting = false;
+          setBusy(false);
+          showErr(onlineErrMsg(derr));
+        });
+        return;
+      }
+      cloud.deleting = false;
+      setBusy(false);
+      showErr(onlineErrMsg(err));
+    });
   }
   function backupNoteHtml() {
     if (ONLINE.enabled && cloud.user) {
@@ -4419,6 +4529,11 @@
               infoRow('WhatsApp Messages Log', String(db.waLog.length)) +
               infoRow(ONLINE.enabled && cloud.user ? 'Browser Cache Size' : 'Local Storage Size', dataSizeLabel()) +
               infoRow('App Version', 'inammobilestudio.pk v' + APP_VERSION) +
+            '</div>' +
+            '<div class="cloud-legal">' +
+              '<a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' +
+              '<a href="terms.html" target="_blank" rel="noopener">Terms of Use</a>' +
+              '<a href="support.html" target="_blank" rel="noopener">Support &amp; Account Deletion</a>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -6030,6 +6145,13 @@
       if (!cloud.client) onlineBoot();
       else if (cloud.user) beginSession(cloud.user, true);
       else onlineBoot();
+    },
+    'delete-account': function () {
+      if (!ONLINE.enabled || !cloud.user || !cloud.client) {
+        toast('Log in with your cloud account to delete it', 'error');
+        return;
+      }
+      openModal(deleteAccountModalHtml(cloud.user.email || ''), { label: 'Delete Account' });
     }
   };
 
@@ -6064,6 +6186,7 @@
     else if (form.matches('[data-icloud-form]')) { e.preventDefault(); handleIcloudSubmit(form); }
     else if (form.matches('[data-booking-form]') || form.matches('[data-booking-edit-form]')) { e.preventDefault(); handleBookingSubmit(form); }
     else if (form.id === 'settingsForm') { e.preventDefault(); handleSettingsSubmit(form); }
+    else if (form.matches('[data-delete-account-form]')) { e.preventDefault(); handleDeleteAccountSubmit(form); }
     else if (form.matches('[data-access-preapprove]')) { e.preventDefault(); handleAccessPreapprove(form); }
   });
 
