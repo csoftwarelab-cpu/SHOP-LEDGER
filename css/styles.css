@@ -1102,3 +1102,20 @@ body { background: #f4f7fb; color: #111a35; }
 .chart-col.today .chart-day { color: #b45309; }
 .ch-bits > span b { color: #111a35; }
 .suggest-item:hover, .suggest-item.active { background: rgba(8, 145, 178, 0.12); }
+
+/* ---------- Legal links & Delete Account (v22) ---------- */
+.auth-foot-links { display: inline-flex; gap: 4px 12px; flex-wrap: wrap; justify-content: center; width: 100%; margin-top: 2px; }
+.auth-foot-links a { color: #0369a1; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(3, 105, 161, 0.3); text-underline-offset: 2px; }
+.auth-foot-links a:hover { color: #0284c7; }
+.footer-links { display: inline-flex; gap: 4px 12px; flex-wrap: wrap; align-items: center; font-size: 0.78rem; }
+.footer-links a { color: #0369a1; font-weight: 700; }
+.footer-links a:hover { text-decoration: underline; }
+.cloud-legal { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 0.77rem; color: var(--faint); }
+.cloud-legal a { color: #0369a1; font-weight: 700; }
+.cloud-legal a:hover { text-decoration: underline; }
+.del-list { margin: 10px 0 12px; padding-left: 20px; color: var(--muted); font-size: 0.86rem; line-height: 1.6; }
+.del-list li { margin: 0 0 5px; }
+.del-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: #92400e; font-size: 0.82rem; line-height: 1.55; }
+[data-delete-account-form] { display: flex; flex-direction: column; gap: 12px; }
+[data-delete-account-form] .field > label { font-size: 0.78rem; font-weight: 800; color: var(--muted); }
+[data-delete-account-form] .input[readonly] { background: #f1f5f9; color: var(--muted); }
